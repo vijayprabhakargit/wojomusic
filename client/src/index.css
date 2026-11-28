@@ -269,8 +269,13 @@ body {
 .wallpaper-layer.fade { animation: wallpaperFade 800ms ease both; }
 @keyframes wallpaperFade { from { opacity: 0; } to { opacity: 1; } }
 
-/* Album art blended over the theme landscape (not a hard replacement). */
-.wallpaper-art { opacity: 0.6; }
+/* Album art blended over the theme landscape (not a hard replacement).
+   Extra blur than the landscape so it stays atmospheric, never busy. */
+.wallpaper-art {
+  opacity: 0.6;
+  filter: blur(16px) saturate(1.14) brightness(0.82);
+  transform: scale(1.14);
+}
 
 .wallpaper-overlay {
   position: absolute;

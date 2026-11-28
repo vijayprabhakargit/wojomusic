@@ -3,22 +3,22 @@
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#15151a"/><stop offset="0.5" stop-color="#1e1e24"/><stop offset="1" stop-color="#08080b"/>
     </linearGradient>
-    <radialGradient id="moon" cx="0.3" cy="0.24" r="0.4">
-      <stop offset="0" stop-color="#e8e2d2" stop-opacity="0.7"/><stop offset="1" stop-color="#e8e2d2" stop-opacity="0"/>
+    <radialGradient id="moon" cx="0.3" cy="0.2" r="0.34">
+      <stop offset="0" stop-color="#e8e2d2" stop-opacity="0.6"/><stop offset="1" stop-color="#e8e2d2" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="lamp" cx="0.78" cy="0.92" r="0.4">
-      <stop offset="0" stop-color="#d9b26a" stop-opacity="0.35"/><stop offset="1" stop-color="#d9b26a" stop-opacity="0"/>
+    <radialGradient id="lamp" cx="0.78" cy="0.94" r="0.34">
+      <stop offset="0" stop-color="#d9b26a" stop-opacity="0.28"/><stop offset="1" stop-color="#d9b26a" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#sky)"/>
   <rect width="1600" height="900" fill="url(#moon)"/>
   <rect width="1600" height="900" fill="url(#lamp)"/>
-  <circle cx="480" cy="215" r="58" fill="#f2eee0" opacity="0.85"/>
-  <g fill="#ffffff" opacity="0.6">
-    <circle cx="900" cy="120" r="1.3"/><circle cx="1150" cy="180" r="1.1"/><circle cx="1360" cy="110" r="1.4"/>
-    <circle cx="700" cy="200" r="1"/><circle cx="1500" cy="230" r="1.2"/>
+  <circle cx="480" cy="180" r="42" fill="#f2eee0" opacity="0.82"/>
+  <g fill="#ffffff" opacity="0.55">
+    <circle cx="900" cy="110" r="1.2"/><circle cx="1150" cy="170" r="1"/><circle cx="1360" cy="100" r="1.3"/>
+    <circle cx="700" cy="190" r="1"/><circle cx="1500" cy="220" r="1.1"/><circle cx="260" cy="300" r="1"/>
   </g>
-  <path d="M0 600 L240 500 L440 580 L640 470 L860 580 L1080 490 L1300 590 L1500 500 L1600 560 L1600 900 L0 900 Z" fill="#33333a" opacity="0.8"/>
-  <path d="M0 720 L260 630 L520 720 L800 630 L1080 720 L1360 640 L1600 720 L1600 900 L0 900 Z" fill="#1c1c21" opacity="0.92"/>
-  <path d="M0 820 L300 750 L620 820 L940 750 L1260 820 L1600 760 L1600 900 L0 900 Z" fill="#0d0d10"/>
+  <path d="M0 596 L240 556 L440 594 L640 552 L860 594 L1080 558 L1300 596 L1500 558 L1600 590 L1600 900 L0 900 Z" fill="#33333a" opacity="0.72"/>
+  <path d="M0 692 L260 654 L520 692 L800 656 L1080 694 L1360 658 L1600 694 L1600 900 L0 900 Z" fill="#1c1c21" opacity="0.9"/>
+  <path d="M0 790 L300 756 L620 790 L940 756 L1260 790 L1600 758 L1600 900 L0 900 Z" fill="#0d0d10"/>
 </svg>
