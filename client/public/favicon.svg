@@ -1,26 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="16" fill="#14141C"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
   <!-- ears -->
-  <path d="M15 24 L11 7 L28 18 Z" fill="#F5F4F8"/>
-  <path d="M49 24 L53 7 L36 18 Z" fill="#F5F4F8"/>
+  <g stroke="#0C0A08" stroke-opacity="0.45" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M15 24 L11 7 L28 18 Z" fill="#F5F4F8"/>
+    <path d="M49 24 L53 7 L36 18 Z" fill="#F5F4F8"/>
+  </g>
   <path d="M17.2 21 L14.6 11.8 L25 18.6 Z" fill="#F0B357"/>
   <path d="M46.8 21 L49.4 11.8 L39 18.6 Z" fill="#F0B357"/>
   <!-- head -->
-  <ellipse cx="32" cy="37" rx="21" ry="19" fill="#F5F4F8"/>
+  <ellipse cx="32" cy="37" rx="21" ry="19" fill="#F5F4F8" stroke="#0C0A08" stroke-opacity="0.45" stroke-width="1.2"/>
+  <ellipse cx="24.5" cy="26.5" rx="11" ry="6.5" fill="#FFFFFF" opacity="0.2" transform="rotate(-20 24.5 26.5)"/>
   <!-- headphone band -->
-  <path d="M11 35 C11 14 53 14 53 35" fill="none" stroke="#D89A45" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M11 35 C11 14 53 14 53 35" fill="none" stroke="#D89A45" stroke-width="5" stroke-linecap="round"/>
+  <path d="M11 35 C11 14 53 14 53 35" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.4" stroke-linecap="round"/>
   <!-- ear cups -->
-  <ellipse cx="11.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
-  <ellipse cx="52.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
+  <g stroke="#0C0A08" stroke-opacity="0.45" stroke-width="1.1">
+    <ellipse cx="11.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
+    <ellipse cx="52.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
+  </g>
   <!-- eyes -->
-  <circle cx="24.5" cy="38" r="3.1" fill="#1B1410"/>
-  <circle cx="39.5" cy="38" r="3.1" fill="#1B1410"/>
-  <circle cx="25.6" cy="36.9" r="1" fill="#FFFFFF"/>
-  <circle cx="40.6" cy="36.9" r="1" fill="#FFFFFF"/>
+  <circle cx="24.5" cy="38" r="3.3" fill="#1B1410"/>
+  <circle cx="39.5" cy="38" r="3.3" fill="#1B1410"/>
+  <circle cx="25.7" cy="36.7" r="1.1" fill="#FFFFFF"/>
+  <circle cx="40.7" cy="36.7" r="1.1" fill="#FFFFFF"/>
   <!-- nose -->
   <path d="M32 42.5 L29.6 44.6 L34.4 44.6 Z" fill="#F0B357"/>
   <!-- mouth -->
-  <path d="M32 44.6 V46.6 M32 46.6 Q29.5 48.8 27.5 46.6 M32 46.6 Q34.5 48.8 36.5 46.6" fill="none" stroke="#1B1410" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M32 44.6 V46.6 M32 46.6 Q29.5 48.8 27.5 46.6 M32 46.6 Q34.5 48.8 36.5 46.6" fill="none" stroke="#1B1410" stroke-width="1.3" stroke-linecap="round"/>
   <!-- whiskers -->
-  <path d="M17 49 L8 47 M18 52 L9 53 M47 49 L56 47 M46 52 L55 53" fill="none" stroke="#D89A45" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M17 49 L8 47 M18 52 L9 53 M47 49 L56 47 M46 52 L55 53" fill="none" stroke="#D89A45" stroke-width="1.2" stroke-linecap="round"/>
 </svg>

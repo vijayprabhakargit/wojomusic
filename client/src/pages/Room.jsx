@@ -8,7 +8,7 @@ import Participants from '../components/Participants';
 import SearchPanel from '../components/SearchPanel';
 import CatLogo from '../components/CatLogo';
 import Wallpaper from '../components/Wallpaper';
-import ThemePicker from '../components/ThemePicker';
+import ThemeMenu from '../components/ThemeMenu';
 import { getLocalObjectUrl, hasLocalFile } from '../utils/localFiles';
 import { songArtworkUrl } from '../utils/artwork';
 import { accentFromImage, applyAccent } from '../utils/accent';
@@ -76,7 +76,6 @@ export default function Room({ socket, onLeave }) {
   const [repeat, setRepeat] = useState(() => {
     try { return localStorage.getItem('wojo:repeat') || 'off'; } catch { return 'off'; }
   });
-  const [showThemes, setShowThemes] = useState(false);
 
   useEffect(() => { try { localStorage.setItem('wojo:volume', String(volume)); } catch { /* ignore */ } }, [volume]);
   useEffect(() => { try { localStorage.setItem('wojo:shuffle', shuffle ? '1' : '0'); } catch { /* ignore */ } }, [shuffle]);
@@ -303,6 +302,11 @@ export default function Room({ socket, onLeave }) {
     // switch to <audio> once the server publishes streamUrl mid-song.
     if (ytId && !preferAudioStream) {
           // ---- YOUTUBE IFRAME ENGINE ----
+          // Stop the <audio> engine when YouTube takes over, otherwise a
+          // previously-playing local/upload song keeps sounding underneath.
+          if (audioRef.current && !audioRef.current.paused) {
+            audioRef.current.pause();
+          }
           // Loading happens via the videoId/startAt props on <YtIframePlayer>.
           // play/pause only after the player is ready; drift-correct above 2s
           // against the LIVE expected position (never against the stale stored
@@ -542,9 +546,6 @@ export default function Room({ socket, onLeave }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button className="btn" onClick={() => setShowThemes(true)} style={{ padding: '7px 14px', fontSize: '13px' }} title="Change theme">
-            🎨 Theme
-          </button>
           <span className="chip" style={{ letterSpacing: '2px', fontWeight: 700, color: 'var(--text-primary)' }}>
             {roomId}
           </span>
@@ -554,6 +555,7 @@ export default function Room({ socket, onLeave }) {
           <button className="btn danger" onClick={onLeave} style={{ padding: '7px 14px', fontSize: '13px' }}>
             Leave
           </button>
+          <ThemeMenu />
         </div>
       </div>
 
@@ -571,6 +573,12 @@ export default function Room({ socket, onLeave }) {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px',
+                  // Let the column shrink (so it can never push the right-hand
+                  // panels off-screen) and scroll vertically if the player with
+                  // an open video gets taller than the viewport.
+                  minWidth: 0,
+                  minHeight: 0,
+                  overflow: isMobile ? 'visible' : 'auto',
                 }}>
           {/* Walkman Player */}
           <WalkmanPlayer
@@ -589,7 +597,7 @@ export default function Room({ socket, onLeave }) {
             onPrev={() => socket.prevTrack()}
             onSeek={handleSeek}
             onAddSource={() => setShowSourceModal(true)}
-            compact={isMobile && showVideo}
+            compact={showVideo}
             myInfo={myInfo}
             volume={volume}
             onVolumeChange={setVolume}
@@ -958,31 +966,6 @@ export default function Room({ socket, onLeave }) {
           )}
         </div>
       </div>
-
-      {/* Theme picker modal */}
-      {showThemes && (
-        <div
-          onClick={() => setShowThemes(false)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 2000,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '20px', background: 'rgba(6, 7, 12, 0.5)',
-            backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
-          }}
-        >
-          <div
-            className="aero"
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: '440px', padding: '22px' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '16px' }}>Choose your look</strong>
-              <button className="icon-btn" onClick={() => setShowThemes(false)} style={{ width: '34px', height: '34px' }} title="Close">✕</button>
-            </div>
-            <ThemePicker />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

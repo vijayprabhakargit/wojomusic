@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import CatLogo from '../components/CatLogo';
 import Wallpaper from '../components/Wallpaper';
-import ThemePicker from '../components/ThemePicker';
+import ThemeMenu from '../components/ThemeMenu';
 
 export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
   const [tab, setTab] = useState('create'); // 'create' | 'join'
@@ -60,6 +60,11 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 20px', position: 'relative' }}>
       <Wallpaper artwork={null} />
+
+      {/* Compact theme switcher — top-right of the window */}
+      <div style={{ position: 'fixed', top: '14px', right: '14px', zIndex: 60 }}>
+        <ThemeMenu />
+      </div>
 
       <div className="card player-in" style={{ maxWidth: '500px', width: '100%', padding: '34px 30px' }}>
 
@@ -198,15 +203,6 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
             {error}
           </div>
         )}
-
-        {/* Theme picker — choose your look right on the homepage */}
-        <div style={{ marginTop: '26px', paddingTop: '20px', borderTop: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-display)' }}>Choose your look</span>
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Applies instantly</span>
-          </div>
-          <ThemePicker />
-        </div>
 
         <div style={{ marginTop: '22px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
           Uploaded files · YouTube · Google Drive · Local play — synced for everyone.

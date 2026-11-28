@@ -124,7 +124,7 @@ export default function WalkmanPlayer({
 }) {
   const initial = (currentSong?.title || '♪').trim().charAt(0).toUpperCase() || '♪';
   const artist = currentSong?.artist || currentSong?.channelTitle || currentSong?.uploader || '';
-  const artSize = compact ? 104 : 172;
+  const artSize = compact ? 104 : 160;
   const volPct = Math.round(Math.max(0, Math.min(1, volume)) * 100);
 
   return (
@@ -141,7 +141,13 @@ export default function WalkmanPlayer({
             transition: 'opacity .25s ease',
             ...(showVideo ? {
               position: 'relative',
+              // Expand vertically only: height is capped, width follows the 16:9
+              // ratio and is centred so the video never widens the player past
+              // its column or grows taller than the viewport.
+              alignSelf: 'center',
+              height: 'min(40vh, 420px)',
               aspectRatio: '16 / 9',
+              maxWidth: '100%',
               opacity: 1,
               pointerEvents: 'auto',
               border: '1px solid var(--border)',
