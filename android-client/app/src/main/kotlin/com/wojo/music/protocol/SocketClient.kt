@@ -1,13 +1,27 @@
 package com.wojo.music.protocol
 
+import android.content.ContentResolver
+import android.net.Uri
 import io.socket.client.Ack
 import io.socket.client.IO
 import io.socket.client.Socket
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.Response
+import okio.BufferedSink
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 class SocketClient(
     val baseUrl: String = DEFAULT_SERVER_URL
@@ -29,6 +43,15 @@ class SocketClient(
         reconnectionAttempts = 10
         reconnectionDelay = 1000
     })
+
+    // Dedicated client for large uploads: no write/call timeout so a slow mobile
+    // link can finish without being cut off mid-transfer.
+    private val uploadClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(0, TimeUnit.SECONDS)
+        .callTimeout(0, TimeUnit.SECONDS)
+        .build()
 
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
@@ -292,20 +315,76 @@ class SocketClient(
     }
 
     // ── File upload ──
-    // The server expects `fileBuffer` to be a real binary attachment (Node Buffer).
-    // socket.io's parser deconstructs a nested ByteArray into a binary attachment,
-    // so the payload must be built as a JSONObject holding the byte[] directly
-    // (not serialized to a JSON array of integers).
-    fun uploadFile(fileBuffer: ByteArray, fileName: String, fileType: String, callback: ((FileUploadResult) -> Unit)? = null) {
-        val rid = _roomId.value ?: return
-        val ack = callback?.let { ackCallback<FileUploadResult>(it) }
-        val payload = JSONObject().apply {
-            put("roomId", rid)
-            put("fileBuffer", fileBuffer)
-            put("fileName", fileName)
-            put("fileType", fileType)
+    // Streams the picked file straight from its content URI to the server over
+    // HTTP multipart. The whole file is never held in memory, so large uploads
+    // don't blow the heap and can't trip the Socket.IO message-size / heartbeat
+    // limits (which is what dropped the connection mid-upload before).
+    // Progress is reported as (bytesSent, totalBytes); totalBytes is -1 when the
+    // size can't be determined. Callback runs on an OkHttp background thread.
+    fun uploadFile(
+        contentResolver: ContentResolver,
+        uri: Uri,
+        fileName: String,
+        fileType: String,
+        onProgress: ((Long, Long) -> Unit)? = null,
+        callback: ((FileUploadResult) -> Unit)? = null
+    ) {
+        val rid = _roomId.value
+        if (rid.isNullOrBlank()) {
+            callback?.invoke(FileUploadResult(success = false, error = "Not in a room"))
+            return
         }
-        socket.emit("file:upload", payload, ack)
+
+        val totalBytes = try {
+            contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        } catch (e: Exception) {
+            -1L
+        }
+
+        val fileBody = object : RequestBody() {
+            override fun contentType(): MediaType? = fileType.toMediaTypeOrNull()
+            override fun contentLength(): Long = if (totalBytes > 0) totalBytes else -1L
+            override fun writeTo(sink: BufferedSink) {
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw IOException("Cannot open selected file")
+                input.use { stream ->
+                    val buffer = ByteArray(64 * 1024)
+                    var sent = 0L
+                    while (true) {
+                        val read = stream.read(buffer)
+                        if (read < 0) break
+                        sink.write(buffer, 0, read)
+                        sent += read
+                        onProgress?.invoke(sent, if (totalBytes > 0) totalBytes else sent)
+                    }
+                }
+            }
+        }
+
+        val multipart = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("file", fileName, fileBody)
+            .build()
+        val url = baseUrl.trimEnd('/') + "/api/upload?roomId=" + rid
+        val request = Request.Builder().url(url).post(multipart).build()
+
+        uploadClient.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                callback?.invoke(FileUploadResult(success = false, error = e.message ?: "Upload failed"))
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                response.use { resp ->
+                    val body = resp.body?.string().orEmpty()
+                    val result = try {
+                        json.decodeFromJson<FileUploadResult>(body)
+                    } catch (e: Exception) {
+                        FileUploadResult(success = false, error = "Upload failed (HTTP ${resp.code})")
+                    }
+                    callback?.invoke(result)
+                }
+            }
+        })
     }
 
     // ── YouTube ──

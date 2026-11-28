@@ -219,7 +219,10 @@ export default function Room({ socket, onLeave }) {
 
     const ytId = resolveYtVideoId(serverSong);
 
-    if (ytId) {
+    // Use the IFrame unless this client prefers the extracted audio stream
+    // (mobile, for background playback). Gating here is what lets the engine
+    // switch to <audio> once the server publishes streamUrl mid-song.
+    if (ytId && !preferAudioStream) {
           // ---- YOUTUBE IFRAME ENGINE ----
           // Loading happens via the videoId/startAt props on <YtIframePlayer>.
           // play/pause only after the player is ready; drift-correct above 2s
@@ -252,7 +255,7 @@ export default function Room({ socket, onLeave }) {
     if (!currentSrc.includes(songUrl)) {
       // New song
       audio.src = songUrl;
-      audio.currentTime = position || 0;
+      audio.currentTime = livePosition(playerState);
       audio.load();
       setAudioReady(false);
     }
@@ -274,7 +277,7 @@ export default function Room({ socket, onLeave }) {
             audio.currentTime = expected;
           }
         }
-      }, [playerState?.currentSong?.id, playerState?.isPlaying, playerState?.position, ytReady, ytVideoId]);
+      }, [playerState?.currentSong?.id, playerState?.isPlaying, playerState?.position, ytReady, ytVideoId, preferAudioStream]);
 
     // Sync position when paused
   useEffect(() => {

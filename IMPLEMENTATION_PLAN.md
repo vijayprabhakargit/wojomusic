@@ -372,4 +372,171 @@ the codebase for the future Android client. 3-mode toggle: audio-only
 - [x] **13.9** Sync fix: toggling video no longer drags playback back seconds. Root cause: showVideo was in the main sync effect deps + drift check compared the live iframe position against the STALE stored playerState.position (server only broadcasts state on play/pause/seek/song-change). Now: showVideo removed from deps; drift compares against live expected position (position + (now - lastUpdated)); ytStartAt uses live position too.
 - [x] **13.10** Seek sync fix: seeks by admin/moderator now apply to ALL listeners while playing (both engines). Root cause: main sync effect did not depend on playerState.position, so seek broadcasts (and server drift corrections) never re-ran it; also audio drift check compared against the stale stored position. Now position is a dep and both engines drift-correct against livePosition(ps). Sub-2s seeks intentionally ignored (drift tolerance); listeners remain role-gated from seeking.
 
+## Section 14 - Fix Android upload disconnect + streamed uploads + cleanup
+
+**Problem:** Uploading a local file from the Android app dropped the server
+connection. Root cause: the Android client read the *entire* file into memory
+and emitted it as a single Socket.IO binary message. On a slow mobile link the
+upload outlasted the Engine.IO heartbeat window (`pingTimeout`, default 20s), so
+the server treated the client as dead and closed the socket mid-upload. The same
+single-shot pattern also buffered the whole file in the server's 512MB heap.
+
+**Solution:** Move file uploads off Socket.IO onto a streaming HTTP endpoint, and
+fix the file-cleanup leaks found while auditing teardown.
+
+- [x] **14.1** Server: raise `pingTimeout` to 120s (and set `pingInterval`) so a
+  large/slow upload can't trip the heartbeat.
+- [x] **14.2** Server: `POST /api/upload?roomId=...` — multer streams multipart to
+  disk (never buffered in memory), enforces `MAX_UPLOAD_MB` (default 100), returns
+  the file record. `FileHandler.registerUploadedFile` registers it for cleanup.
+- [x] **14.3** Server: fix cleanup leaks — `queue:remove` and `evictLRU` now delete
+  the song's file via `FileHandler.cleanupByUrl`; removed the dead per-song cleanup
+  in `playSong` (queue-item id never matched the file-registry id, so it was a no-op).
+- [x] **14.4** Web: `uploadFile` streams the File over HTTP (XHR) with byte-level
+  progress; `SourceSelector` shows `current/total · percent`; added `/api` to the
+  Vite dev proxy.
+- [x] **14.5** Android: `SocketClient.uploadFile` streams straight from the content
+  URI via OkHttp multipart (no `readBytes()`), with progress; `SourceSelectorSheet`
+  resolves the display name and size from the resolver instead of loading bytes.
+  Added the OkHttp dependency.
+- [x] **14.6** Verified: web build + lint clean; Android `:app:compileDebugKotlin`
+  (forced rerun) BUILD SUCCESSFUL; end-to-end integration test passed (streamed
+  upload, file on disk, `queue:remove` deletes the file, unknown room rejected,
+  room dir removed on last leave).
+- [x] **14.7** Docs: README/DESIGN updated with the real Render limits (512MB RAM,
+  0.1 CPU, 5GB/month bandwidth, ephemeral disk), the streaming-upload decision, and
+  the cleanup guarantees.
+
+## Section 15 - Roadmap: large-file storage & local/P2P playback (planned, NOT implemented)
+
+Context: Section 14 removed the 30MB cap (now 100MB, streamed), but files still
+land on Render's ephemeral disk and every streamed byte counts against Render's
+5GB/month bandwidth. For real 500MB+ audiobooks, two directions are parked here.
+
+### 15.1 Object storage (Cloudflare R2) for large files — planned
+
+- **Why:** R2 gives 10GB free storage and **free egress**; a 500MB audiobook is
+  ~$0 (see the cost analysis). Render free has an ephemeral disk and only 5GB/month.
+- **Render:** Render has no GA object storage (only an alpha/waitlist product), so
+  use an external provider (R2 / B2 / S3). A Render service calls R2 over HTTPS —
+  no special support needed.
+- **Design:** server issues **presigned PUT** (upload) and **presigned GET**
+  (stream) URLs; the client uploads/streams directly to/from R2; the server keeps
+  only metadata + playback sync. Reuses the streaming-upload UX from 14.2/14.4/14.5.
+- **Security (important):** keep the bucket **private**; never a public bucket.
+  Access only via **short-lived presigned URLs** gated by a server-side room-membership
+  check. Use unguessable object keys. (The current `/uploads/<roomId>/<name>` static
+  path is itself weakly protected — anyone with the room code can fetch.)
+- **Deletion policy:** decouple the object from the room. Default to a **persistent
+  library** (so audiobooks survive and can be resumed); deletion is explicit
+  (DeleteObject is free) and/or an **R2 lifecycle rule** (e.g. expire after 60-90
+  days) bounds storage cost. Offer a per-upload **"Keep in library" vs "Temporary
+  (delete with room)"** toggle.
+- **Open questions:** presigned URL expiry vs long audiobook sessions; reference
+  counting vs orphan cleanup; ties into Section 16 (library/persistence, resume).
+
+### 15.2 P2P local-source transfer (WebRTC) — planned
+
+- **Model:** A keeps the file locally; only metadata hits the server; the existing
+  Socket.IO connection does WebRTC **signaling**; B pulls chunks from A over a
+  WebRTC DataChannel (or WebTorrent). Once B has the bytes, both play locally and
+  the current server sync handles play/pause/seek/timestamp.
+- **Caveats:** A must stay online for the transfer; symmetric NAT / carrier-grade
+  NAT (mobile) needs a **TURN relay** (which then carries the bytes); **browsers
+  can't easily persist 500MB to disk** (memory / IndexedDB / File System Access
+  API) — Android is fine; WebTorrent is browser-native, Android would need
+  libtorrent or a custom WebRTC client.
+- **Privacy:** the file never leaves the peers, but ICE can expose A's IP to B
+  unless relayed.
+- **Effort:** high. Treat as Phase 2.
+
+### 15.3 Pure local-source sync (both peers already have the file) — planned, cheap
+
+- **Zero transfer:** each peer selects the same file locally; only playback state
+  syncs. Requires a shared media key (e.g. a content hash) so peers match. This is
+  the trivial subset of 15.2 and covers "we both already downloaded the audiobook".
+  Ship it alongside the library/resume work rather than waiting on P2P.
+
+## Section 16 - Roadmap: VLC feature import (planned, NOT implemented)
+
+**Licensing:** VLC is GPLv2+ (C/C++, native libvlc). We must **not** copy VLC code
+into Wojo (it would impose GPL obligations; Wojo has no GPL license). We borrow
+**features/concepts** and credit VLC in the README as prior art. Android already
+uses Media3/ExoPlayer — the modern equivalent of libvlc — so we're structurally
+aligned without GPL.
+
+**Feature shortlist (portable to our web + Media3 stack):**
+- Media library / local browsing (Android MediaStore; web File System Access API)
+- Playlist import/export: `.m3u` / `.m3u8` / `.pls` (maps onto our queue)
+- **Playback speed** (ExoPlayer `setPlaybackSpeed`; web `audio.playbackRate`) — key for audiobooks
+- **A-B loop** (great for study/audiobooks)
+- **Sleep timer**
+- **Bookmarks** + resume position (ties into the library/resume work)
+- Equalizer (ExoPlayer audio effects; Web Audio API)
+- Repeat / shuffle modes
+- Media info / metadata display
+- Arbitrary network stream / URL input (beyond YouTube + Drive)
+- Subtitle / audio-track selection (for video)
+- **Design reference:** VLC's own "Network Synchronization" solves the same problem
+  Wojo does (synced playback across devices) — cite it as prior art for our sync model.
+
+**Attribution:** add a "Credits / Prior art" note in the README crediting VLC
+(features inspired by; no code used) when this lands.
+
+## Section 17 - UI revamp (planned) - NEXT
+
+Move away from the retro cassette theme to a minimal, tinted design.
+
+- **Palette:** cream base (`#F5EFE6`), cocoa/brown accent (`#6B4F3A`), muted purple
+  (`#7C6BA8`), plus a dark variant. Tokens only — no hard-coded colors in components.
+- **Web:** rewrite `client/src/index.css` tokens and convert the inline styles in
+  `Room.jsx` / `WalkmanPlayer.jsx` to tokens/classes; swap `Share Tech Mono` for
+  Inter/Manrope.
+- **Android:** `WojoColors.kt` + a real Material 3 theme (`ColorScheme`, `Typography`,
+  `Shapes`); rounded surfaces, no cassette reels.
+- **Keep the player as the hero:** album-art tile, scrubber, transport, source badges.
+
+## Next up (execution order)
+
+1. **Local-only playback** (Section 15.3 + local-source + resume timestamps, items
+   #3/#6): play from the user's device with no server upload, unified source badges,
+   resume-from-timestamp. Optionally extend to P2P later (15.2).
+2. **UI revamp** (Section 17).
+3. VLC features (Section 16) layered on top (speed, A-B loop, sleep timer, m3u).
+4. R2 object storage (15.1) / P2P transfer (15.2) when large-file sharing is needed.
+
+## Section 18 - Fix YouTube play latency (blocking stream resolution)
+
+**Problem:** pressing play on a YouTube song took seconds to MINUTES before
+playback started (worst on long videos). Root cause: `playSong` awaited
+`getYouTubeStreamUrl(videoId)` *before* emitting `player:state`, so the whole
+room waited on the server-side InnerTube client walk (getBasicInfo across
+clients + BotGuard PoToken mints + possible identity rotation) — even desktop
+clients, which play via the YouTube IFrame and never need that URL.
+
+**Fix:** never block playback on stream resolution.
+- [x] **18.1** Server: `playSong` now calls `processSong()` immediately for a
+  YouTube song with a `videoId` (IFrame starts at once) and resolves the audio
+  stream in the background via `warmYouTubeStream`.
+- [x] **18.2** Server: `warmYouTubeStream` publishes the resolved stream URL
+  (`queue:updated`) and, if the song is still current, re-emits `player:state`
+  with the LIVE position preserved, so mobile can upgrade to `<audio>` without
+  jumping back. Failure is non-fatal.
+- [x] **18.3** Server: `preFetchSong` warms the next YouTube song's stream URL
+  in the background (previously it skipped YouTube entirely), so the next play
+  is instant for mobile. Net InnerTube calls stay ~1 per song.
+- [x] **18.4** Server: `FileHandler.getYouTubeStreamUrl` de-duplicates concurrent
+  resolutions for the same video (never run two expensive walks at once).
+- [x] **18.5** Client: the `<audio>` sync effect now gates the IFrame branch on
+  `!preferAudioStream`, so once `streamUrl` arrives the mobile client switches
+  from the IFrame to `<audio>` (background playback); initial audio seek uses
+  `livePosition` so joins/switches don't restart from 0.
+- [x] **18.6** Verified: integration test — `player:state` for a YouTube song now
+  arrives in ~5ms (was blocked for the full extraction), and the stream URL is
+  published later in the background. Web build + lint clean.
+
+
+
+
+
 

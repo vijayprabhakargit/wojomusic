@@ -4,6 +4,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
   const [tab, setTab] = useState('local'); // 'local' | 'gdrive' | 'youtube'
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
+  const [filePercent, setFilePercent] = useState(0);
   const [addingGDrive, setAddingGDrive] = useState(false);
   const [gdriveUrl, setGdriveUrl] = useState('');
   const [addingYoutube, setAddingYoutube] = useState(false);
@@ -12,7 +13,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
   const [success, setSuccess] = useState('');
   const fileInputRef = useRef(null);
 
-  const MAX_SIZE_MB = 30;
+  const MAX_SIZE_MB = 100;
 
   const handleFileSelect = async (e) => {
     const files = Array.from(e.target.files);
@@ -22,10 +23,12 @@ export default function SourceSelector({ socket, onClose, queue }) {
     setSuccess('');
     setUploading(true);
         setUploadProgress({ current: 0, total: files.length });
+        setFilePercent(0);
 
         // Validate each file
         for (const [fileIndex, file] of files.entries()) {
           setUploadProgress({ current: fileIndex + 1, total: files.length });
+          setFilePercent(0);
       // Check size
       if (file.size > MAX_SIZE_MB * 1024 * 1024) {
         setError(`"${file.name}" is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Max is ${MAX_SIZE_MB}MB.`);
@@ -40,11 +43,9 @@ export default function SourceSelector({ socket, onClose, queue }) {
       }
 
       try {
-        // Read file as buffer (with size check)
-        const buffer = await file.arrayBuffer();
-        
-        // Send to server via socket
-        const result = await socket.uploadFile(buffer, file.name, file.type);
+        // Stream the File over HTTP (multipart) with byte-level progress —
+        // no full-file read into memory and no socket heartbeat timeout.
+        const result = await socket.uploadFile(file, (frac) => setFilePercent(frac));
 
         if (result.success) {
           // Add to queue
@@ -74,6 +75,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
     // Reset file input
     e.target.value = '';
     setUploading(false);
+    setFilePercent(0);
   };
 
   const handleGDriveAdd = async () => {
@@ -310,7 +312,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
                                     fontSize: '13px',
                                   }}>
                                     <div style={{ marginBottom: '6px' }}>
-                                      ⏳ Uploading {uploadProgress.current}/{uploadProgress.total}...
+                                      ⏳ Uploading {uploadProgress.current}/{uploadProgress.total} · {Math.round(filePercent * 100)}%
                                     </div>
                                     <div style={{
                                       width: '100%',
@@ -320,11 +322,11 @@ export default function SourceSelector({ socket, onClose, queue }) {
                                       overflow: 'hidden',
                                     }}>
                                       <div style={{
-                                        width: `${(uploadProgress.current / uploadProgress.total) * 100}%`,
+                                        width: `${filePercent * 100}%`,
                                         height: '100%',
                                         background: 'var(--accent)',
                                         borderRadius: '2px',
-                                        transition: 'width 0.3s ease',
+                                        transition: 'width 0.2s ease',
                                       }} />
                                     </div>
                                   </div>

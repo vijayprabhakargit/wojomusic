@@ -178,17 +178,31 @@ export function useSocket(roomId = null) {
     }
   }, [roomIdState]);
 
-  // File upload
-    const uploadFile = useCallback((fileBuffer, fileName, fileType) => {
-      return new Promise((resolve) => {
-        socketRef.current.emit('file:upload', { 
-          roomId: roomIdState, 
-          fileBuffer, 
-          fileName, 
-          fileType 
-        }, resolve);
-      });
-    }, [roomIdState]);
+  // File upload — streamed over HTTP (multipart) instead of one big Socket.IO
+  // binary message. Keeps large uploads off the server heap, avoids the socket
+  // heartbeat dropping the connection mid-upload, and gives byte-level progress.
+  const uploadFile = useCallback((file, onProgress) => {
+    return new Promise((resolve) => {
+      if (!roomIdState) return resolve({ success: false, error: 'Not in a room' });
+      const form = new FormData();
+      form.append('file', file, file.name);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${SOCKET_URL}/api/upload?roomId=${encodeURIComponent(roomIdState)}`);
+      xhr.upload.onprogress = (e) => {
+        if (onProgress && e.lengthComputable) onProgress(e.loaded / e.total);
+      };
+      xhr.onload = () => {
+        try {
+          resolve(JSON.parse(xhr.responseText));
+        } catch {
+          resolve({ success: false, error: 'Upload failed' });
+        }
+      };
+      xhr.onerror = () => resolve({ success: false, error: 'Network error during upload' });
+      xhr.onabort = () => resolve({ success: false, error: 'Upload cancelled' });
+      xhr.send(form);
+    });
+  }, [roomIdState]);
 
     // YouTube
     const addYoutube = useCallback((url) => {

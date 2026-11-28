@@ -1,6 +1,8 @@
 package com.wojo.music.ui.sources
 
+import android.content.ContentResolver
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -30,7 +32,7 @@ import com.wojo.music.protocol.SocketClient
 import com.wojo.music.protocol.Song
 import kotlinx.coroutines.launch
 
-private const val MAX_SIZE_MB = 30
+private const val MAX_SIZE_MB = 100
 
 @Composable
 fun SourceSelectorSheet(
@@ -46,6 +48,7 @@ fun SourceSelectorSheet(
 
     var gdriveUrl by remember { mutableStateOf("") }
     var youtubeUrl by remember { mutableStateOf("") }
+    var uploadPercent by remember { mutableStateOf(0f) }
 
     fun showStatus(message: String, error: Boolean) {
         status = message
@@ -58,16 +61,36 @@ fun SourceSelectorSheet(
         if (uri == null) return@rememberLauncherForActivityResult
         try {
             val contentResolver = context.contentResolver
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: return@rememberLauncherForActivityResult
-            if (bytes.size > MAX_SIZE_MB * 1024 * 1024) {
+            val size = try {
+                contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+            } catch (e: Exception) {
+                -1L
+            }
+            if (size > MAX_SIZE_MB.toLong() * 1024 * 1024) {
                 showStatus("File too large (max ${MAX_SIZE_MB}MB)", true)
                 return@rememberLauncherForActivityResult
             }
-            val fileName = uri.lastPathSegment?.substringAfterLast('/') ?: "audio_file"
+            val fileName = queryDisplayName(contentResolver, uri)
+                ?: uri.lastPathSegment?.substringAfterLast('/')
+                ?: "audio_file"
             val mimeType = contentResolver.getType(uri) ?: "audio/mpeg"
             busy = true
-            socket.uploadFile(bytes, fileName, mimeType) { result ->
+            uploadPercent = 0f
+            // Streams straight from the URI — no full-file read into memory.
+            socket.uploadFile(
+                contentResolver = contentResolver,
+                uri = uri,
+                fileName = fileName,
+                fileType = mimeType,
+                onProgress = { sent, total ->
+                    if (total > 0) {
+                        val frac = (sent.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                        if (frac - uploadPercent >= 0.01f || frac >= 1f) {
+                            scope.launch { uploadPercent = frac }
+                        }
+                    }
+                }
+            ) { result ->
                 scope.launch {
                     if (result.success && result.file != null) {
                         val file = result.file
@@ -84,6 +107,7 @@ fun SourceSelectorSheet(
                         ) { addResult ->
                             scope.launch {
                                 busy = false
+                                uploadPercent = 0f
                                 if (addResult.success) {
                                     showStatus("\"$fileName\" added to queue!", false)
                                 } else {
@@ -93,6 +117,7 @@ fun SourceSelectorSheet(
                         }
                     } else {
                         busy = false
+                        uploadPercent = 0f
                         showStatus(result.error ?: "Upload failed", true)
                     }
                 }
@@ -359,5 +384,20 @@ private fun SourceTab(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
         )
+    }
+}
+
+private fun queryDisplayName(resolver: ContentResolver, uri: Uri): String? {
+    return try {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) cursor.getString(index) else null
+            } else {
+                null
+            }
+        }
+    } catch (e: Exception) {
+        null
     }
 }

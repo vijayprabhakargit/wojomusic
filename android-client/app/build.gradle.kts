@@ -67,6 +67,9 @@ dependencies {
     // Socket.io
     implementation(libs.socket.io.client)
 
+    // OkHttp (streaming HTTP uploads — keeps whole files off the heap)
+    implementation(libs.okhttp)
+
     // Ktor (InnerTube)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)

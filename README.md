@@ -166,7 +166,7 @@ wojomusic/
 
 ### Adding Music
 1. Click **"Add Song"** on the player
-2. Choose **"From My Device"** → select audio files (max 30MB each)
+2. Choose **"From My Device"** → select audio files (max 100MB each by default; configurable via `MAX_UPLOAD_MB`)
 3. Choose **"Google Drive"** → paste a public share link
 4. OR choose **"YouTube"** → paste a YouTube video or Shorts link (title/duration fetched automatically)
 5. Songs are added to the queue and play automatically
@@ -212,9 +212,11 @@ services:
 ```
 
 **Resource Limits Consideration:**
-- Render free tier: 512MB RAM, ~50GB storage
-- Max file size: 30MB per song (configurable)
-- Files are cleaned up when rooms are deleted
+- Render free tier: 512MB RAM, 0.1 CPU, **5GB outbound bandwidth/month**, ephemeral filesystem
+- Max file size: 100MB per song by default (`MAX_UPLOAD_MB`, configurable)
+- Uploads are **streamed to disk** (`POST /api/upload`, multipart) — the whole file is never held in memory, so large uploads don't exhaust the instance heap or drop the socket
+- Files are cleaned up when songs are removed/evicted and when rooms are deleted
+- ⚠️ The free tier's disk is **ephemeral** (wiped on redeploy/restart/spin-down) and bandwidth is only 5GB/month, so very large files (e.g. 500MB audiobooks) need object storage (Cloudflare R2 / Backblaze B2) rather than the server disk
 
 ## ⚙️ Configuration
 
@@ -222,11 +224,14 @@ services:
 |----------|---------|-------------|
 | PORT | 3001 | Server port |
 | CLIENT_URL | * | CORS origin for production |
+| MAX_UPLOAD_MB | 100 | Max size per uploaded audio file (MB) |
 
 ## 🧹 Cleanup
 
 - Rooms are auto-deleted when the last participant leaves
-- Uploaded files are deleted with the room
+- A song's file is deleted as soon as the song is removed from the queue or evicted by the 20-song LRU cap
+- Any remaining files are deleted with the room (the room's upload directory is removed recursively)
+- ⚠️ Because the filesystem is ephemeral on Render's free tier, files written to disk do not survive a redeploy, restart, or idle spin-down
 - No database involved - fully in-memory
 
 ## 🔮 Future Roadmap

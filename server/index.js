@@ -4,6 +4,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const multer = require('multer');
 const RoomManager = require('./rooms');
 const FileHandler = require('./fileHandler');
 
@@ -14,10 +15,22 @@ const io = new Server(server, {
     origin: process.env.CLIENT_URL || '*',
     methods: ['GET', 'POST']
   },
-  maxHttpBufferSize: 50 * 1024 * 1024 // 50MB max for socket transfers
+  maxHttpBufferSize: 50 * 1024 * 1024, // 50MB max for socket transfers
+  // A large single-shot upload (or a slow mobile link) can take longer than the
+  // Engine.IO heartbeat window; when that happens the server considers the
+  // client dead and drops the socket mid-upload. The default pingTimeout is
+  // only 20s, which mobile uploads regularly exceed.
+  pingTimeout: 120000,
+  pingInterval: 25000
 });
 
 const PORT = process.env.PORT || 3001;
+
+// Max size for an uploaded audio file. Streaming uploads keep this off the heap,
+// but the value is still bounded because Render's free tier has a small
+// ephemeral disk and a 5GB/month outbound bandwidth cap.
+const MAX_UPLOAD_MB = Number(process.env.MAX_UPLOAD_MB) || 100;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 // Middleware
 app.use(cors());
@@ -30,7 +43,50 @@ app.use('/uploads', express.static(uploadsDir));
 
 // Initialize managers
 const roomManager = new RoomManager();
-const fileHandler = new FileHandler(uploadsDir, 30 * 1024 * 1024); // 30MB max
+const fileHandler = new FileHandler(uploadsDir, MAX_UPLOAD_BYTES);
+
+// ---- Streaming file upload ----
+// Files are streamed straight to disk by multer (never buffered in memory), so
+// uploading no longer competes with the 512MB Render instance's heap and no
+// longer trips the Socket.IO message-size / heartbeat limits. Web and Android
+// both POST multipart/form-data here, then add the returned file to the queue.
+const uploadStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const roomId = String(req.query.roomId || '');
+    if (!roomManager.getRoom(roomId)) return cb(new Error('Room not found'));
+    const dir = path.join(uploadsDir, roomId);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      cb(null, dir);
+    } catch (err) {
+      cb(err);
+    }
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(fileHandler.sanitizeFileName(file.originalname)) || '.mp3';
+    const fileId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    cb(null, fileId + ext);
+  }
+});
+const upload = multer({ storage: uploadStorage, limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } });
+
+app.post('/api/upload', (req, res) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      const message = err.code === 'LIMIT_FILE_SIZE'
+        ? 'File too large. Maximum size is ' + MAX_UPLOAD_MB + 'MB'
+        : err.message;
+      return res.status(400).json({ success: false, error: message });
+    }
+    if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' });
+    try {
+      const file = fileHandler.registerUploadedFile(String(req.query.roomId || ''), req.file);
+      res.json({ success: true, file });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+});
 
 // YouTube audio streaming proxy
 // NOTE: must be registered BEFORE the SPA catch-all below, otherwise the
@@ -324,6 +380,7 @@ io.on('connection', (socket) => {
           io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
 
           if (evicted) {
+            fileHandler.cleanupByUrl(roomId, evicted.publicUrl || evicted.streamUrl || evicted.url);
             io.to(roomId).emit('chat:system', `Queue limit reached — removed "${evicted.title}" (oldest)`);
           }
 
@@ -373,6 +430,7 @@ io.on('connection', (socket) => {
             io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
 
             if (evicted) {
+              fileHandler.cleanupByUrl(roomId, evicted.publicUrl || evicted.streamUrl || evicted.url);
               io.to(roomId).emit('chat:system', `Queue limit reached — removed "${evicted.title}" (oldest)`);
             }
 
@@ -402,7 +460,12 @@ io.on('connection', (socket) => {
           if (callback) callback({ success: false, error: 'Not authorized' });
           return;
         }
+        const room = roomManager.getRoom(roomId);
+        const removed = room ? room.queue.find(s => s.id === songId) : null;
         roomManager.removeFromQueue(roomId, songId);
+        // Free the backing file immediately so removing songs doesn't leak disk
+        // until the room is torn down.
+        if (removed) fileHandler.cleanupByUrl(roomId, removed.publicUrl || removed.streamUrl || removed.url);
         io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
         if (callback) callback({ success: true });
       } catch (err) {
@@ -626,11 +689,9 @@ io.on('connection', (socket) => {
       io.to(roomId).emit('player:state', roomManager.getPlayerState(roomId));
       io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
 
-      // Clean up previous song's temp file
-      if (index > 0) {
-        const prevSong = room.queue[index - 1];
-        fileHandler.cleanupFile(roomId, prevSong.id);
-      }
+      // Played songs stay in the queue so they can be replayed; their files are
+      // freed when the song is removed, evicted by the LRU cap, or the room is
+      // torn down (see cleanupByUrl / cleanupRoomFiles).
 
       // Pre-fetch next song
       if (index + 1 < room.queue.length) {
@@ -673,20 +734,15 @@ io.on('connection', (socket) => {
               playNext(roomId);
             });
         } else if (song.source === 'youtube' && song.videoId) {
-          // Try server-side audio extraction so mobile clients can use
-          // <audio> element (supports background playback). Falls back to
-          // the client-side YouTube IFrame Player API on failure.
-          fileHandler.getYouTubeStreamUrl(song.videoId)
-            .then(() => {
-              song.streamUrl = '/api/youtube-audio/' + song.videoId;
-              song.isYouTubeStream = true;
-              processSong();
-            })
-            .catch(() => {
-              // Fall back to client-side iframe if extraction fails
-              // (bot check, expired token, etc.)
-              processSong();
-            });
+          // Start the room immediately via the client-side YouTube IFrame — the
+          // videoId is all the player needs. Resolving the server-side audio
+          // stream can take seconds to MINUTES (InnerTube client walk + PoToken
+          // mints + identity rotation), and only mobile needs it for the
+          // <audio> element / background playback. Never block playback on it.
+          processSong();
+          // Background: resolve + publish the stream URL so mobile can upgrade
+          // to the <audio> element. Non-fatal — the IFrame is already playing.
+          warmYouTubeStream(roomId, song);
         } else if (song.source === 'youtube' && song.url) {
                       // Legacy fallback: no videoId on the item - try the server path
                       fileHandler.downloadFromYoutube(song.url, roomId, song.id)
@@ -719,9 +775,13 @@ io.on('connection', (socket) => {
         // If already cached, skip
     if (song.filePath && fs.existsSync(song.filePath)) return;
 
-    // IFrame-playable YouTube songs need no server-side prefetch at all -
-    // clients load the video themselves via the YouTube IFrame Player API.
-    if (song.source === 'youtube' && song.videoId) return;
+    // IFrame-playable YouTube songs need no download, but resolving the
+    // server-side audio stream now (in the background) makes the NEXT play
+    // instant for mobile instead of paying the InnerTube latency at play time.
+    if (song.source === 'youtube' && song.videoId) {
+      warmYouTubeStream(roomId, song);
+      return;
+    }
 
     if (song.url && song.url.includes('drive.google.com')) {
           fileHandler.downloadFromGDrive(song.url, roomId, song.id)
@@ -750,6 +810,44 @@ io.on('connection', (socket) => {
                       console.error(`Pre-fetch failed for ${song.title}: ${err.message}`);
                     });
         }
+  }
+
+  /**
+   * Resolve a YouTube song's server-side audio stream in the background and
+   * publish it, without ever blocking playback. The client-side IFrame plays
+   * from the videoId immediately; this only lets mobile clients upgrade to the
+   * <audio> element (background playback). Safe to call repeatedly — the
+   * resolution is cached and de-duplicated in FileHandler.
+   */
+  function warmYouTubeStream(roomId, song) {
+    if (!song || song.source !== 'youtube' || !song.videoId) return;
+    if (song.streamUrl && song.streamUrl.indexOf('/api/youtube-audio/') === 0) return;
+
+    fileHandler.getYouTubeStreamUrl(song.videoId)
+      .then(() => {
+        song.streamUrl = '/api/youtube-audio/' + song.videoId;
+        song.isYouTubeStream = true;
+        const room = roomManager.getRoom(roomId);
+        if (!room) return;
+        io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
+        // If this song is currently playing, refresh player state so mobile can
+        // switch engines. Preserve the LIVE position so the upgrade can't yank
+        // anyone back to the start.
+        const ps = roomManager.getPlayerState(roomId);
+        const cur = ps && ps.currentSong;
+        if (cur && cur.id === song.id) {
+          const live = ps.isPlaying
+            ? (ps.position || 0) + Math.max(0, (Date.now() - (ps.lastUpdated || Date.now())) / 1000)
+            : (ps.position || 0);
+          io.to(roomId).emit('player:state', Object.assign({}, ps, {
+            position: live,
+            lastUpdated: Date.now(),
+          }));
+        }
+      })
+      .catch((err) => {
+        console.warn('[~] YouTube stream unavailable for ' + song.videoId + ': ' + err.message);
+      });
   }
 
   // ---- ERROR HANDLING ----

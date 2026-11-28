@@ -18,15 +18,14 @@ Wojo Music is a real-time synchronized music player where multiple users can joi
 - Server restart clears all rooms
 - File cleanup is coupled with room deletion
 
-### 2.2. File Size Limit: 30MB
+### 2.2. File Size Limit: 100MB (streamed)
 
-**Decision**: Maximum 30MB per uploaded audio file.
+**Decision**: Maximum 100MB per uploaded audio file by default (`MAX_UPLOAD_MB`, configurable).
 
-**Rationale**: Based on Render free tier constraints (512MB RAM, ~50GB storage):
-- Multiple concurrent uploads could exhaust memory
-- A 30MB MP3 is approximately 30 minutes of audio at 128kbps - sufficient for most songs
-- Large files take longer to upload/download, causing sync issues
-- Storage is cleaned up when rooms are deleted
+**Rationale**: Based on Render free tier constraints (512MB RAM, 0.1 CPU, 5GB outbound bandwidth/month, ephemeral disk):
+- Uploads are **streamed to disk** via `POST /api/upload` (multipart), so the whole file is never buffered in memory; the limit protects the ephemeral disk rather than the heap
+- The previous 30MB cap (and single-shot Socket.IO upload) forced mobile clients to hold the entire file in memory and send it in one message, which exceeded the Engine.IO heartbeat window and dropped the connection mid-upload
+- Very large files (e.g. 500MB audiobooks) are not suitable for the free tier's ephemeral disk and 5GB/month bandwidth; those should use object storage (Cloudflare R2 / Backblaze B2)
 
 ### 2.3. Browser-based Upload, Server-side Streaming
 
@@ -124,6 +123,18 @@ Controller Client          Server           Other Clients
 - File size limits prevent extremely large files
 - Can be added later as an enhancement
 
+### 2.10. Streamed HTTP Uploads (not Socket.IO)
+
+**Decision**: Upload audio over `POST /api/upload` (multipart, streamed to disk via multer) rather than a Socket.IO binary message. Both web and Android use this path.
+
+**Rationale**:
+- The old single-shot Socket.IO upload buffered the whole file in memory on both ends; on mobile a large upload took longer than the Engine.IO heartbeat window, so the server dropped the socket mid-upload ("server disconnecting" on Android)
+- Streaming keeps memory flat regardless of file size and removes the socket message-size limit from the equation
+- XHR (web) and OkHttp (Android) report real byte-level progress
+- Server also raises `pingTimeout` to 120s as a safety margin for slow links
+
+**Cleanup**: a song's backing file is deleted immediately when the song is removed from the queue or evicted by the LRU cap (`FileHandler.cleanupByUrl`); anything left is removed with the room directory when the room is torn down.
+
 ## 3. API Design
 
 ### 3.1. Socket.IO Events
@@ -189,15 +200,15 @@ Controller Client          Server           Other Clients
 - Uploaded files are only accessible within room context
 - Chat messages are limited to 500 characters
 - No SQL injection surface (no database)
-- Socket.IO maxHttpBufferSize: 50MB
+- Socket.IO maxHttpBufferSize: 50MB (control/chat messages only — file uploads go over `POST /api/upload` and are streamed to disk)
 
 ## 5. Performance
 
-- Server memory scales with number of concurrent rooms × files
-- With 30MB max file size and 3-song pre-fetch buffer:
-  - Max ~90MB per room for file storage
-  - Plus ~1MB per participant for socket connections
-- Render free tier (512MB) can comfortably handle 3-4 concurrent rooms
+- Uploads are streamed to disk, so server memory is flat regardless of file size (no whole-file buffering)
+- Server memory scales with the number of concurrent rooms × files on disk
+- With the default 100MB max file size and the 20-song LRU disk cap, worst-case disk per room is bounded but can exceed the free tier's ephemeral disk; keep `MAX_UPLOAD_MB` conservative on free hosting
+- Outbound bandwidth is the practical ceiling on Render free (5GB/month) — streaming a large file to several participants consumes it quickly
+- Render free tier (512MB) handles a few concurrent rooms comfortably for normal songs
 
 ## 6. Browser Compatibility
 
@@ -211,6 +222,9 @@ Controller Client          Server           Other Clients
 - **Authentication** - Simple password protection for rooms
 - **Persistence** - Optional database for room history
 - **Transcoding** - Server-side audio conversion for unsupported formats
-- **CDN** - Offload file storage to CDN for better scaling
+- **CDN / object storage** - Offload large-file storage to R2/B2 for 500MB+ audiobooks; private bucket + short-lived presigned URLs gated by room membership (see IMPLEMENTATION_PLAN Section 15.1)
+- **P2P local-source transfer** - WebRTC/WebTorrent so a peer's local file reaches other peers without the server storing it (Section 15.2)
+- **Pure local-source sync** - When every peer already has the file, sync only playback state (Section 15.3)
+- **VLC-inspired features** - Playback speed, A-B loop, sleep timer, bookmarks, equalizer, m3u import/export (features/concepts only — VLC is GPL, no code reused; see Section 16)
 - **Volume Control** - Per-participant volume adjustment
 - **Playlist Import** - From Spotify, YouTube, local files

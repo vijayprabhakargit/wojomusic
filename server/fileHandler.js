@@ -38,6 +38,7 @@ class FileHandler {
     this.uploadsDir = uploadsDir;
     this.maxFileSize = maxFileSize || 30 * 1024 * 1024;
     this.fileRegistry = new Map();
+    this._streamPromises = new Map();
   }
 
   saveUploadedFile(roomId, fileBuffer, fileName, fileType) {
@@ -54,6 +55,29 @@ class FileHandler {
     fs.writeFileSync(filePath, fileBuffer);
     const publicUrl = '/uploads/' + roomId + '/' + storedName;
     const fileRecord = { id: fileId, fileName: sanitizedName, filePath: filePath, publicUrl: publicUrl, fileType: fileType || 'audio/mpeg', size: fileBuffer.length, addedAt: Date.now() };
+    this._registerFile(roomId, fileRecord);
+    return fileRecord;
+  }
+
+  /**
+   * Register a file that multer already streamed to disk. The streamed upload
+   * path avoids buffering the whole file in memory, so this only needs to build
+   * the record and add it to the registry (so cleanup can find it).
+   */
+  registerUploadedFile(roomId, file) {
+    const ext = path.extname(file.filename);
+    const fileId = path.basename(file.filename, ext);
+    const sanitizedName = this.sanitizeFileName(file.originalname || file.filename);
+    const publicUrl = '/uploads/' + roomId + '/' + file.filename;
+    const fileRecord = {
+      id: fileId,
+      fileName: sanitizedName,
+      filePath: file.path,
+      publicUrl: publicUrl,
+      fileType: file.mimetype || 'audio/mpeg',
+      size: file.size,
+      addedAt: Date.now(),
+    };
     this._registerFile(roomId, fileRecord);
     return fileRecord;
   }
@@ -103,20 +127,34 @@ class FileHandler {
         videoId: videoId,
       };
     }
-    const youtube = await loadYoutube();
-    const stream = await youtube.getStreamUrl(videoId);
-    streamUrlCache.set(videoId, {
-      url: stream.url,
-      mimeType: stream.mimeType,
-      contentLength: stream.contentLength,
-      expiresAt: Date.now() + STREAM_CACHE_TTL,
-    });
-    return {
-      url: stream.url,
-      mimeType: stream.mimeType,
-      contentLength: stream.contentLength,
-      videoId: videoId,
-    };
+    // Deduplicate concurrent resolutions for the same video: the InnerTube
+    // client walk is expensive (PoToken mints, possible identity rotation), so
+    // never run two at once for one video.
+    if (this._streamPromises.has(videoId)) return this._streamPromises.get(videoId);
+
+    const promise = (async () => {
+      const youtube = await loadYoutube();
+      const stream = await youtube.getStreamUrl(videoId);
+      streamUrlCache.set(videoId, {
+        url: stream.url,
+        mimeType: stream.mimeType,
+        contentLength: stream.contentLength,
+        expiresAt: Date.now() + STREAM_CACHE_TTL,
+      });
+      return {
+        url: stream.url,
+        mimeType: stream.mimeType,
+        contentLength: stream.contentLength,
+        videoId: videoId,
+      };
+    })();
+
+    this._streamPromises.set(videoId, promise);
+    try {
+      return await promise;
+    } finally {
+      this._streamPromises.delete(videoId);
+    }
   }
 
   createYouTubeProxy() {
@@ -223,6 +261,31 @@ class FileHandler {
       try { fs.unlinkSync(rec.filePath); registry.splice(registry.indexOf(rec), 1); }
       catch (err) { console.error('Failed to cleanup file ' + fileId + ': ' + err.message); }
     }
+  }
+
+  /**
+   * Delete the file backing a queue item from its public URL. Queue items store
+   * the server path (e.g. "/uploads/<roomId>/<name>"), not the registry id, so
+   * this is the reliable way to free a song's file. Also prunes the registry
+   * entry. Guarded against path traversal outside the room directory.
+   */
+  cleanupByUrl(roomId, publicUrl) {
+    if (!publicUrl || typeof publicUrl !== 'string' || publicUrl.indexOf('/uploads/') !== 0) return false;
+    var roomRoot = path.resolve(this.uploadsDir, roomId);
+    var abs = path.resolve(this.uploadsDir, publicUrl.replace('/uploads/', ''));
+    if (abs !== roomRoot && abs.indexOf(roomRoot + path.sep) !== 0) return false;
+    var deleted = false;
+    try {
+      if (fs.existsSync(abs)) { fs.unlinkSync(abs); deleted = true; }
+    } catch (err) {
+      console.error('Failed to cleanup ' + abs + ': ' + err.message);
+    }
+    var registry = this.fileRegistry.get(roomId);
+    if (registry) {
+      var idx = registry.findIndex(function(f) { return f.publicUrl === publicUrl; });
+      if (idx !== -1) registry.splice(idx, 1);
+    }
+    return deleted;
   }
 
   cleanupRoomFiles(roomId) {
