@@ -50,8 +50,8 @@ fun PlayerBar(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        WojoColors.SurfaceVariant.copy(alpha = 0.92f),
-                        WojoColors.DarkSurface.copy(alpha = 0.96f)
+                        WojoColors.SurfaceVariant.copy(alpha = 0.72f),
+                        WojoColors.DarkSurface.copy(alpha = 0.84f)
                     )
                 )
             )
@@ -76,7 +76,7 @@ fun PlayerBar(
                     modifier = Modifier
                         .size(46.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Brush.linearGradient(listOf(WojoColors.Accent, WojoColors.Gold, WojoColors.Brown))),
+                        .background(Brush.linearGradient(listOf(WojoColors.Brown, WojoColors.Accent, WojoColors.Gold))),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -153,11 +153,7 @@ fun PlayerBar(
                     modifier = Modifier
                         .size(58.dp)
                         .clip(CircleShape)
-                        .background(
-                            if (canControl && hasSong)
-                                Brush.linearGradient(listOf(WojoColors.Accent, WojoColors.AccentStrong))
-                            else Brush.linearGradient(listOf(WojoColors.SurfaceVariant, WojoColors.SurfaceVariant))
-                        ),
+                        .background(if (canControl && hasSong) WojoColors.Accent else WojoColors.SurfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     TextButton(onClick = { if (isPlaying) onPause() else onPlay() }, enabled = canControl && hasSong) {

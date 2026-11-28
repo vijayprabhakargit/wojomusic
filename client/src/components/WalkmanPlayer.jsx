@@ -137,7 +137,7 @@ export default function WalkmanPlayer({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
           <button className="icon-btn" onClick={onPrev} disabled={!canControl || !currentSong}
             style={{ width: '48px', height: '48px', fontSize: '18px' }} title="Previous">⏮</button>
-          <button className={`icon-btn ${!isPlaying ? 'primary' : ''}`} onClick={isPlaying ? onPause : onPlay}
+          <button className="icon-btn primary" onClick={isPlaying ? onPause : onPlay}
             disabled={!canControl} style={{ width: '68px', height: '68px', fontSize: '26px' }}
             title={isPlaying ? 'Pause' : 'Play'}>
             {isPlaying ? '⏸' : '▶'}

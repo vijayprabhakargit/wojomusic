@@ -661,8 +661,8 @@ Follow-up polish after the first revamp (the lavender palette didn't land).
 Keep the palette swappable so more themes can be added later (web + Android).
 
 - [x] **23.1** Web foundation: theme tokens now live under `:root[data-theme="..."]`
-  blocks in `index.css` (`rose-camel` default, `rose-camel-light`, plus a
-  commented template for new themes). `client/src/utils/theme.js`
+  blocks in `index.css` (`mocha` default; parked: `rose-camel`, `sage-brass`,
+  `champagne`). `client/src/utils/theme.js`
   (`getTheme`/`applyTheme`/`setTheme`/`initTheme`, persisted in localStorage) and
   `main.jsx` applies the saved theme on startup. Components never change — only
   tokens.
@@ -670,19 +670,28 @@ Keep the palette swappable so more themes can be added later (web + Android).
 - [ ] **23.3** Android: make `WojoTheme` take a palette and persist the choice
   (DataStore/SharedPreferences); add a picker. Mirror the token set in
   `WojoColors`.
-- [ ] **23.4** Candidate themes: Rose & Camel (default), Rose & Camel Light,
-  Burgundy & Cream, Sage & Brass, Ivory.
+- [ ] **23.4** Candidate palettes: Warm Mocha (default), Rose & Camel, Sage &
+  Brass, Champagne. Aero colour directions to explore: Midnight (subtle purple),
+  Champagne (warm light), Silver Blue (cool/airy).
 - [ ] **23.5** Note: theme is per-client (local preference), not synced across the
   room.
 
-## Section 24 - Default theme -> Sage & Brass
+## Section 24 - Default theme -> Warm Mocha (Aero)
 
-- [x] **24.1** Set the default theme to **Sage & Brass** (ivory / sage / brass,
-  olive-charcoal base) on web (`:root` default in `index.css`) and Android
-  (`WojoColors`). Light variant = `sage-brass-light` (web).
-- [x] **24.2** Kept **Rose & Camel** in code as a selectable theme
-  (`data-theme="rose-camel"` / `rose-camel-light`), ready for the theme picker in
-  Section 23.
+- [x] **24.1** Default palette = **Warm Mocha** (#1F1B16 base, #8B5E3C brown,
+  #D4A373 tan accent, #F8F1E7 cream) on web (`:root` in `index.css`) and Android
+  (`WojoColors`). The palette is a single config token block — edit it to re-skin.
+- [x] **24.2** Parked palettes kept in code for the future theme picker: Rose &
+  Camel, Sage & Brass, Champagne (`data-theme="..."`). Aero colour directions
+  noted for later: Midnight (subtle purple), Champagne (warm light), Silver Blue.
+- [x] **24.3** Aero UI: solid dark neutral app background; frosted-glass player
+  (translucent fill, thin white border 12–18%, 20–30px blur, ~22px radius, top
+  sheen); mostly monochrome controls with a subtle accent play button; opaque,
+  sharp album artwork. Web `.aero` surface; Android `PlayerBar` glass panel.
+- [x] **24.4** Logo recoloured to the Mocha palette.
+- [x] **24.5** Verified: web `npm run build` + lint clean; Android
+  `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+
 
 
 

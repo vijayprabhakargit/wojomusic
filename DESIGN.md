@@ -221,17 +221,16 @@ Controller Client          Server           Other Clients
 
 Warm, minimal, tinted. Shared across web and Android so both clients match.
 
-**Palette** — default theme "Sage & Brass" (old money: ivory / sage / brass). Themes are swappable (see below).
-- Background `#191A15` (olive-charcoal) · Surface `#21231B` · Surface variant `#2B2E23`
-- Text primary `#EFEDDF` (ivory) · secondary `#BEBCA8` · muted `#87866F`
-- Accent `#93A97E` (sage) · strong `#77915D` · ink `#171A10`
-- Camel `#A98B5F` · brass `#C6A96B` · burgundy `#8C4A56` · danger `#C1736A`
-- Light (web): bg `#F2EFE4`, surface `#FFFFFF`, accent `#6E8A54`, brown `#8B6F47`, text `#24261C`
-- Alternate theme kept in code: **Rose & Camel** (espresso + cream + dusty rose + camel/brass) — `data-theme="rose-camel"`.
+**Palette** — default theme "Warm Mocha" (Aero / glassmorphism). The palette is a single config token block in `index.css` (edit it to re-skin):
+- Base `#1F1B16` (solid dark neutral) · surface `#272119` · variant `#312821`
+- Text primary `#F8F1E7` (cream) · secondary `#C9BBA8` · muted `#93836F`
+- Accent `#D4A373` (warm tan) · strong `#C08A55` · ink `#2A1F14`
+- Brown `#8B5E3C` · brass `#E0B584` · burgundy `#9A4E48` · danger `#C97C6A` · sage `#8FA87A`
+- Parked palettes kept in code: **Rose & Camel**, **Sage & Brass**, **Champagne** (light).
 
 **Logo:** a cute cat with headphones — `client/public/favicon.svg` + `logo.svg` (web) and `ic_cat_headphones.xml` / `ic_launcher_foreground.xml` (Android), used in the landing + room headers and the app icon.
 
-**Aero player:** the web player uses an `.aero` surface (heavy blur, top sheen, inner highlight); the Android `PlayerBar` mirrors it with a vertical glass gradient + top sheen.
+**Aero player:** solid dark neutral app background; the player is a frosted-glass card — translucent fill, thin white border (12–18% opacity), 20–30px blur, ~22px radius, top sheen. Controls are mostly monochrome; only the play button uses the subtle accent; album artwork stays opaque/sharp (no transparency). Web `.aero` surface; Android `PlayerBar` mirrors it.
 
 **Principles** (inspired by modern music apps such as Echo Music — principles only, no code copied):
 - Translucent, blurred surfaces (glassmorphism) with subtle 1px borders.
@@ -243,7 +242,7 @@ Warm, minimal, tinted. Shared across web and Android so both clients match.
 - Web: `client/src/index.css` tokens + component classes (`.card`, `.btn`, `.input`, `.segmented`, `.chip`, `.art-tile`, `.progress-bar`). Legacy classes (`.cassette-frame`, `.walkman-btn`, `.walkman-input`) are aliased to the new look so older components restyle automatically.
 - Android: `WojoColors.kt` (palette + `darkColorScheme` + `Shapes`) applied via `WojoTheme` in `Theme.kt`.
 
-**Themes:** tokens are grouped per theme under `:root[data-theme="..."]` in `index.css` (default `sage-brass`, plus `sage-brass-light`, `rose-camel`, `rose-camel-light`). `client/src/utils/theme.js` (`getTheme`/`setTheme`/`initTheme`) + `main.jsx` apply the saved choice; components only read tokens, so adding a theme is one token block + a `THEMES` entry. Android multi-theme is planned (IMPLEMENTATION_PLAN Section 23).
+**Themes:** tokens are grouped per theme under `:root[data-theme="..."]` in `index.css` (default `mocha`; parked: `rose-camel`, `sage-brass`, `champagne`). `client/src/utils/theme.js` (`getTheme`/`setTheme`/`initTheme`) + `main.jsx` apply the saved choice; components only read tokens, so adding a theme is one token block + a `THEMES` entry. Android multi-theme is parked (IMPLEMENTATION_PLAN Section 23).
 
 ## 8. Future Considerations
 
