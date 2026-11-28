@@ -651,8 +651,9 @@ export default function Room({ socket, onLeave }) {
               color: 'var(--text-secondary)',
             }}>
               <span>
-                ⚠ YouTube won't let this video play inside other websites
-                (error {ytError}).
+                ⚠ This video blocks playback inside other apps (YouTube embed
+                error {ytError}) — that is the video owner's setting, not a Wojo
+                issue. Try a different song, or open it on YouTube.
               </span>
               <a
                 href={`https://www.youtube.com/watch?v=${ytVideoId}`}

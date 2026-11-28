@@ -21,28 +21,6 @@ function getOrCreateUserId() {
   }
 }
 
-// Resolve a socket acknowledgement, but never wait forever: a dropped socket or
-// a stalled server handler would otherwise leave the caller (e.g. the
-// "Fetching info..." button) spinning indefinitely. On timeout we resolve with
-// a failure result the callers already know how to display.
-const ACK_TIMEOUT_MS = 20000;
-function emitWithAck(socket, event, payload, timeoutMs = ACK_TIMEOUT_MS) {
-  return new Promise((resolve) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      resolve({ success: false, error: 'The server did not respond in time. Please try again.' });
-    }, timeoutMs);
-    socket.emit(event, payload, (res) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(res);
-    });
-  });
-}
-
 export function useSocket(roomId = null) {
   const socketRef = useRef(null);
   const userIdRef = useRef(getOrCreateUserId());
@@ -156,7 +134,9 @@ export function useSocket(roomId = null) {
 
   // Queue actions
   const addToQueue = useCallback((song) => {
-    return emitWithAck(socketRef.current, 'queue:add', { roomId: roomIdState, song });
+    return new Promise((resolve) => {
+      socketRef.current.emit('queue:add', { roomId: roomIdState, song }, resolve);
+    });
   }, [roomIdState]);
 
   const removeFromQueue = useCallback((songId) => {
@@ -245,12 +225,16 @@ export function useSocket(roomId = null) {
 
     // YouTube
     const addYoutube = useCallback((url) => {
-      return emitWithAck(socketRef.current, 'youtube:add', { roomId: roomIdState, url });
+      return new Promise((resolve) => {
+        socketRef.current.emit('youtube:add', { roomId: roomIdState, url }, resolve);
+      });
     }, [roomIdState]);
 
     // Local Play — register this device's local copy of a file (no upload).
     const provideLocalFile = useCallback((payload) => {
-      return emitWithAck(socketRef.current, 'local:provide', { roomId: roomIdState, ...payload });
+      return new Promise((resolve) => {
+        socketRef.current.emit('local:provide', { roomId: roomIdState, ...payload }, resolve);
+      });
     }, [roomIdState]);
 
     return {
