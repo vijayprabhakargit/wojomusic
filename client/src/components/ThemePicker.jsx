@@ -20,7 +20,11 @@ export default function ThemePicker() {
             aria-pressed={active}
           >
             <span className="preview" style={{ background: t.preview }}>
-              <span className="dot" style={{ background: t.accent }} />
+              <span className="dots">
+                {(t.dots || [t.accent]).slice(0, 3).map((c, i) => (
+                  <span key={i} className="minidot" style={{ background: c }} />
+                ))}
+              </span>
             </span>
             <span className="label">{t.label}</span>
             {active && <span className="check">✓</span>}

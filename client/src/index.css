@@ -22,13 +22,15 @@
   --radius-pill: 999px;
 
   /* ---- glass (the signature Aero surface) ---- */
-  --glass-blur: 24px;
-  --glass-bg: rgba(30, 30, 42, 0.48);
-  --glass-bg-2: rgba(52, 53, 66, 0.42);
+  --glass-blur: 36px;
+  --glass-bg: rgba(26, 26, 36, 0.62);
+  --glass-bg-2: rgba(46, 47, 60, 0.52);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-highlight: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-  --blur: saturate(140%) blur(24px);
+  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.34);
+  /* fine grain that sells the frosted-acrylic look */
+  --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  --blur: saturate(150%) blur(36px);
 
   /* ---- palette ---- */
   --bg: #101116;
@@ -50,14 +52,9 @@
   --info: #A9B7C4;
 
   /* ---- wallpaper ---- */
-  --theme-wallpaper:
-    radial-gradient(48% 44% at 14% 8%, rgba(150, 122, 214, 0.55), transparent 62%),
-    radial-gradient(44% 42% at 88% 12%, rgba(96, 138, 214, 0.42), transparent 62%),
-    radial-gradient(56% 54% at 78% 92%, rgba(120, 96, 190, 0.34), transparent 62%),
-    radial-gradient(48% 48% at 8% 92%, rgba(70, 96, 170, 0.30), transparent 64%),
-    linear-gradient(160deg, #14131d, #0c0b12);
-  --wallpaper-filter: blur(4px) saturate(1.06) brightness(0.85);
-  --wallpaper-overlay: rgba(8, 9, 15, 0.40);
+  --theme-wallpaper: url("/wallpapers/midnight-aero.svg"), linear-gradient(160deg, #14131d, #0c0b12);
+  --wallpaper-filter: blur(6px) saturate(1.08) brightness(0.82);
+  --wallpaper-overlay: rgba(8, 9, 15, 0.42);
   --vignette: radial-gradient(125% 125% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.55) 100%);
 
   /* ---- cat logo (strong gold accent that reads on every theme) ---- */
@@ -99,115 +96,118 @@
    THEMES
    ========================================================================== */
 
-/* Aurora — teal & magenta over a starry range */
+/* Aurora — teal & magenta ribbons over a starry range */
 :root[data-theme="aurora"] {
   --bg: #08131a; --bg-2: #0c1c24; --bg-3: #14303a;
-  --glass-bg: rgba(16, 34, 40, 0.48);
-  --glass-bg-2: rgba(24, 46, 54, 0.42);
+  --glass-bg: rgba(16, 34, 40, 0.60);
+  --glass-bg-2: rgba(24, 46, 54, 0.50);
   --glass-border: rgba(190, 240, 236, 0.16);
   --text-primary: #ECF7F6; --text-secondary: #9EC3C2; --text-muted: #6C8C8C;
   --accent: #7FD3CE; --accent-rgb: 127, 211, 206; --accent-strong: #A5E7E2; --accent-hover: #A5E7E2; --accent-ink: #06201F;
   --success: #8FD8AE; --danger: #E79CA6;
-  --theme-wallpaper:
-    radial-gradient(46% 44% at 18% 10%, rgba(96, 214, 202, 0.46), transparent 62%),
-    radial-gradient(44% 42% at 84% 8%, rgba(196, 92, 176, 0.34), transparent 62%),
-    radial-gradient(54% 52% at 82% 92%, rgba(40, 92, 170, 0.40), transparent 62%),
-    radial-gradient(46% 46% at 10% 92%, rgba(30, 120, 130, 0.32), transparent 64%),
-    linear-gradient(160deg, #071319, #04101a);
-  --wallpaper-filter: blur(4px) saturate(1.06) brightness(0.82);
-  --wallpaper-overlay: rgba(4, 12, 16, 0.42);
+  --theme-wallpaper: url("/wallpapers/aurora.svg"), linear-gradient(160deg, #071319, #04101a);
+  --wallpaper-filter: blur(6px) saturate(1.08) brightness(0.8);
+  --wallpaper-overlay: rgba(4, 12, 16, 0.44);
 }
 
-/* Ember — warm bokeh, champagne gold */
+/* Ember — warm golden-hour bokeh */
 :root[data-theme="ember"] {
   --bg: #17100a; --bg-2: #201509; --bg-3: #33220f;
-  --glass-bg: rgba(40, 28, 16, 0.48);
-  --glass-bg-2: rgba(58, 40, 22, 0.42);
+  --glass-bg: rgba(40, 28, 16, 0.60);
+  --glass-bg-2: rgba(58, 40, 22, 0.50);
   --glass-border: rgba(255, 226, 190, 0.16);
   --text-primary: #F8F1E6; --text-secondary: #C9B49A; --text-muted: #93806A;
   --accent: #E6A85C; --accent-rgb: 230, 168, 92; --accent-strong: #F2C289; --accent-hover: #F2C289; --accent-ink: #241505;
-  --theme-wallpaper:
-    radial-gradient(50% 48% at 50% 78%, rgba(240, 172, 92, 0.50), transparent 64%),
-    radial-gradient(40% 40% at 84% 26%, rgba(206, 118, 44, 0.40), transparent 62%),
-    radial-gradient(44% 44% at 14% 20%, rgba(160, 92, 40, 0.34), transparent 64%),
-    linear-gradient(160deg, #1d130a, #0d0704);
-  --wallpaper-filter: blur(5px) saturate(1.1) brightness(0.8);
-  --wallpaper-overlay: rgba(12, 7, 3, 0.42);
+  --theme-wallpaper: url("/wallpapers/ember.svg"), linear-gradient(160deg, #1d130a, #0d0704);
+  --wallpaper-filter: blur(6px) saturate(1.1) brightness(0.8);
+  --wallpaper-overlay: rgba(12, 7, 3, 0.44);
 }
 
-/* Tide — deep ocean under moonlight */
+/* Mocha — warm cocoa, tan & cream */
+:root[data-theme="mocha"] {
+  --bg: #17120d; --bg-2: #211a12; --bg-3: #332719;
+  --glass-bg: rgba(40, 31, 22, 0.62);
+  --glass-bg-2: rgba(56, 44, 32, 0.52);
+  --glass-border: rgba(255, 226, 190, 0.18);
+  --text-primary: #F8F1E7; --text-secondary: #C9BBA8; --text-muted: #93836F;
+  --accent: #E0B584; --accent-rgb: 224, 181, 132; --accent-strong: #F0CFA6; --accent-hover: #F0CFA6; --accent-ink: #241505;
+  --danger: #E0917A; --success: #A8BE7C;
+  --theme-wallpaper: url("/wallpapers/mocha.svg"), linear-gradient(160deg, #2a1d12, #150d07);
+  --wallpaper-filter: blur(6px) saturate(1.08) brightness(0.82);
+  --wallpaper-overlay: rgba(12, 8, 4, 0.42);
+}
+
+/* Ocean — deep water under moonlight */
 :root[data-theme="tide"] {
   --bg: #050c16; --bg-2: #08121f; --bg-3: #102234;
-  --glass-bg: rgba(14, 26, 42, 0.50);
-  --glass-bg-2: rgba(22, 38, 58, 0.42);
+  --glass-bg: rgba(14, 26, 42, 0.60);
+  --glass-bg-2: rgba(22, 38, 58, 0.50);
   --glass-border: rgba(200, 224, 255, 0.16);
   --text-primary: #EDF3FB; --text-secondary: #A5B6CC; --text-muted: #71839A;
-  --accent: #9CC4E4; --accent-rgb: 156, 196, 228; --accent-strong: #BDD8F0; --accent-hover: #BDD8F0; --accent-ink: #081726;
-  --theme-wallpaper:
-    radial-gradient(46% 44% at 74% 16%, rgba(150, 190, 236, 0.44), transparent 62%),
-    radial-gradient(52% 50% at 20% 30%, rgba(60, 104, 156, 0.34), transparent 62%),
-    radial-gradient(60% 58% at 60% 96%, rgba(24, 52, 92, 0.55), transparent 66%),
-    linear-gradient(160deg, #061020, #04080f);
-  --wallpaper-filter: blur(4px) saturate(1.05) brightness(0.8);
-  --wallpaper-overlay: rgba(3, 8, 16, 0.42);
+  --accent: #8FD3E8; --accent-rgb: 143, 211, 232; --accent-strong: #B5E6F5; --accent-hover: #B5E6F5; --accent-ink: #062130;
+  --theme-wallpaper: url("/wallpapers/ocean.svg"), linear-gradient(160deg, #061020, #04080f);
+  --wallpaper-filter: blur(6px) saturate(1.06) brightness(0.8);
+  --wallpaper-overlay: rgba(3, 8, 16, 0.44);
 }
 
-/* Dusk — violet range under a pink sky */
+/* Sunset — coral, orange & amber dusk */
+:root[data-theme="sunset"] {
+  --bg: #1a0f0a; --bg-2: #24140c; --bg-3: #38200f;
+  --glass-bg: rgba(46, 26, 16, 0.60);
+  --glass-bg-2: rgba(64, 38, 24, 0.50);
+  --glass-border: rgba(255, 214, 180, 0.18);
+  --text-primary: #FBF0E6; --text-secondary: #D6B49C; --text-muted: #9C8069;
+  --accent: #F0915E; --accent-rgb: 240, 145, 94; --accent-strong: #F7B486; --accent-hover: #F7B486; --accent-ink: #2A1108;
+  --danger: #E8705A; --success: #C0BE6E;
+  --theme-wallpaper: url("/wallpapers/sunset.svg"), linear-gradient(160deg, #3a1330, #1a0f12);
+  --wallpaper-filter: blur(6px) saturate(1.12) brightness(0.84);
+  --wallpaper-overlay: rgba(20, 8, 6, 0.40);
+}
+
+/* Purple — dreamy violet & magenta */
 :root[data-theme="dusk"] {
   --bg: #150f24; --bg-2: #1d1531; --bg-3: #2c2145;
-  --glass-bg: rgba(38, 28, 58, 0.48);
-  --glass-bg-2: rgba(56, 42, 82, 0.42);
+  --glass-bg: rgba(38, 28, 58, 0.60);
+  --glass-bg-2: rgba(56, 42, 82, 0.50);
   --glass-border: rgba(240, 214, 255, 0.16);
   --text-primary: #F6F1FB; --text-secondary: #C0B2D2; --text-muted: #8A7BA0;
-  --accent: #C79BD8; --accent-rgb: 199, 155, 216; --accent-strong: #DDBBEA; --accent-hover: #DDBBEA; --accent-ink: #1E1030;
-  --theme-wallpaper:
-    radial-gradient(48% 46% at 66% 12%, rgba(230, 150, 200, 0.40), transparent 62%),
-    radial-gradient(50% 48% at 24% 22%, rgba(148, 108, 216, 0.46), transparent 62%),
-    radial-gradient(58% 56% at 76% 94%, rgba(96, 62, 160, 0.44), transparent 64%),
-    linear-gradient(160deg, #1c1334, #0e0a1a);
-  --wallpaper-filter: blur(4px) saturate(1.08) brightness(0.83);
-  --wallpaper-overlay: rgba(9, 5, 18, 0.42);
+  --accent: #C9A6F0; --accent-rgb: 201, 166, 240; --accent-strong: #DDC0FA; --accent-hover: #DDC0FA; --accent-ink: #1B0F30;
+  --theme-wallpaper: url("/wallpapers/dusk.svg"), linear-gradient(160deg, #1c1334, #0e0a1a);
+  --wallpaper-filter: blur(6px) saturate(1.1) brightness(0.84);
+  --wallpaper-overlay: rgba(9, 5, 18, 0.44);
 }
 
-/* Sage — misty forest */
+/* Forest — misty pine woods */
 :root[data-theme="sage"] {
   --bg: #0d1310; --bg-2: #121a15; --bg-3: #1e2a21;
-  --glass-bg: rgba(22, 32, 26, 0.48);
-  --glass-bg-2: rgba(34, 48, 39, 0.42);
+  --glass-bg: rgba(22, 32, 26, 0.60);
+  --glass-bg-2: rgba(34, 48, 39, 0.50);
   --glass-border: rgba(214, 240, 220, 0.16);
   --text-primary: #EFF4EF; --text-secondary: #B0C1B4; --text-muted: #7C8D80;
-  --accent: #A3BE90; --accent-rgb: 163, 190, 144; --accent-strong: #C1D6B2; --accent-hover: #C1D6B2; --accent-ink: #141F10;
-  --theme-wallpaper:
-    radial-gradient(48% 46% at 22% 14%, rgba(150, 182, 138, 0.42), transparent 62%),
-    radial-gradient(46% 44% at 84% 18%, rgba(96, 132, 108, 0.40), transparent 62%),
-    radial-gradient(56% 54% at 74% 92%, rgba(70, 104, 82, 0.42), transparent 64%),
-    linear-gradient(160deg, #0f1712, #070d0a);
-  --wallpaper-filter: blur(5px) saturate(1.05) brightness(0.82);
-  --wallpaper-overlay: rgba(5, 10, 7, 0.42);
+  --accent: #9EC77F; --accent-rgb: 158, 199, 127; --accent-strong: #BEDCA6; --accent-hover: #BEDCA6; --accent-ink: #12220A;
+  --theme-wallpaper: url("/wallpapers/sage.svg"), linear-gradient(160deg, #0f1712, #070d0a);
+  --wallpaper-filter: blur(6px) saturate(1.06) brightness(0.82);
+  --wallpaper-overlay: rgba(5, 10, 7, 0.44);
 }
 
 /* Noir — monochrome with gold */
 :root[data-theme="noir"] {
   --bg: #0e0e10; --bg-2: #151518; --bg-3: #222227;
-  --glass-bg: rgba(26, 26, 30, 0.50);
-  --glass-bg-2: rgba(42, 42, 48, 0.42);
+  --glass-bg: rgba(26, 26, 30, 0.62);
+  --glass-bg-2: rgba(42, 42, 48, 0.50);
   --glass-border: rgba(255, 255, 255, 0.14);
   --text-primary: #F4F3F1; --text-secondary: #ADAAA4; --text-muted: #787670;
   --accent: #D9B26A; --accent-rgb: 217, 178, 106; --accent-strong: #EFD096; --accent-hover: #EFD096; --accent-ink: #1C1608;
-  --theme-wallpaper:
-    radial-gradient(46% 44% at 30% 16%, rgba(206, 178, 130, 0.24), transparent 62%),
-    radial-gradient(52% 50% at 82% 26%, rgba(120, 120, 128, 0.26), transparent 62%),
-    radial-gradient(60% 58% at 60% 96%, rgba(20, 20, 24, 0.6), transparent 66%),
-    linear-gradient(160deg, #131316, #08080a);
-  --wallpaper-filter: blur(5px) saturate(0.9) brightness(0.8);
-  --wallpaper-overlay: rgba(4, 4, 6, 0.46);
+  --theme-wallpaper: url("/wallpapers/noir.svg"), linear-gradient(160deg, #131316, #08080a);
+  --wallpaper-filter: blur(6px) saturate(0.92) brightness(0.8);
+  --wallpaper-overlay: rgba(4, 4, 6, 0.48);
 }
 
 /* Champagne — light, warm & elegant */
 :root[data-theme="champagne"] {
   --bg: #F3ECE0; --bg-2: #FFFFFF; --bg-3: #E8DECE;
-  --glass-bg: rgba(255, 255, 255, 0.58);
-  --glass-bg-2: rgba(255, 255, 255, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-2: rgba(255, 255, 255, 0.55);
   --glass-border: rgba(60, 45, 35, 0.14);
   --glass-highlight: rgba(255, 255, 255, 0.85);
   --glass-shadow: 0 12px 36px rgba(60, 45, 35, 0.16);
@@ -215,12 +215,8 @@
   --accent: #B57A45; --accent-rgb: 181, 122, 69; --accent-strong: #9C6636; --accent-hover: #9C6636; --accent-ink: #FFFFFF;
   --danger: #A9544B; --success: #6F8759;
   --shadow-sm: 0 4px 16px rgba(60, 45, 35, 0.12);
-  --theme-wallpaper:
-    radial-gradient(58% 54% at 18% 12%, rgba(240, 223, 196, 0.95), transparent 60%),
-    radial-gradient(50% 48% at 86% 16%, rgba(217, 194, 154, 0.95), transparent 62%),
-    radial-gradient(56% 54% at 80% 90%, rgba(232, 201, 160, 0.92), transparent 62%),
-    linear-gradient(160deg, #FBF5EA, #EADFCB);
-  --wallpaper-filter: blur(4px) saturate(1.05) brightness(1.0);
+  --theme-wallpaper: url("/wallpapers/champagne.svg"), linear-gradient(160deg, #FBF5EA, #EADFCB);
+  --wallpaper-filter: blur(5px) saturate(1.05) brightness(1.0);
   --wallpaper-overlay: rgba(244, 236, 222, 0.28);
   --vignette: radial-gradient(125% 125% at 50% 45%, transparent 58%, rgba(80, 60, 40, 0.22) 100%);
   --logo-fur: #FBF5EA;
@@ -293,20 +289,37 @@ body {
 .glass-panel,
 .card,
 .cassette-frame {
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  position: relative;
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
 }
 
+/* Frosted grain over every glass surface (sits above the tint/blur, below
+   content). z-index:-1 keeps it under in-flow children. */
+.glass-panel::after,
+.card::after,
+.cassette-frame::after,
+.aero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--glass-noise);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
+}
+
 /* Aero surface — the signature tinted frosted acrylic */
 .aero {
   position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
   box-shadow:
@@ -620,12 +633,16 @@ body {
   position: relative;
   overflow: hidden;
 }
-.theme-swatch .preview .dot {
+.theme-swatch .preview .dots {
   position: absolute;
   right: 7px; bottom: 7px;
-  width: 14px; height: 14px;
+  display: flex;
+  gap: 4px;
+}
+.theme-swatch .preview .minidot {
+  width: 11px; height: 11px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
 }
 .theme-swatch .label { font-size: 11px; font-weight: 600; line-height: 1.2; }

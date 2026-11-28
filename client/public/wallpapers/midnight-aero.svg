@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#191733"/><stop offset="0.45" stop-color="#262148"/><stop offset="1" stop-color="#0c0a18"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.72" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#9384e6" stop-opacity="0.85"/><stop offset="1" stop-color="#9384e6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.16" cy="0.82" r="0.6">
+      <stop offset="0" stop-color="#5a6fd0" stop-opacity="0.5"/><stop offset="1" stop-color="#5a6fd0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glowA)"/>
+  <rect width="1600" height="900" fill="url(#glowB)"/>
+  <g fill="#ffffff">
+    <circle cx="120" cy="90" r="1.6" opacity=".8"/><circle cx="260" cy="160" r="1.1" opacity=".5"/>
+    <circle cx="400" cy="70" r="1.8" opacity=".9"/><circle cx="520" cy="200" r="1.2" opacity=".55"/>
+    <circle cx="650" cy="120" r="1.5" opacity=".7"/><circle cx="780" cy="60" r="1" opacity=".5"/>
+    <circle cx="900" cy="170" r="1.7" opacity=".85"/><circle cx="1030" cy="90" r="1.2" opacity=".6"/>
+    <circle cx="1360" cy="120" r="1.8" opacity=".8"/><circle cx="1480" cy="210" r="1.1" opacity=".5"/>
+    <circle cx="300" cy="300" r="1.3" opacity=".6"/><circle cx="620" cy="320" r="1" opacity=".45"/>
+    <circle cx="1180" cy="320" r="1.3" opacity=".55"/><circle cx="1420" cy="360" r="1" opacity=".4"/>
+  </g>
+  <circle cx="1180" cy="205" r="150" fill="#c9bcff" opacity="0.16"/>
+  <circle cx="1180" cy="205" r="88" fill="#eee9ff" opacity="0.92"/>
+  <circle cx="1148" cy="178" r="22" fill="#ffffff" opacity="0.35"/>
+  <path d="M0 620 L180 520 L320 592 L470 468 L620 582 L760 502 L900 600 L1080 488 L1240 592 L1420 500 L1600 600 L1600 900 L0 900 Z" fill="#3a3468" opacity="0.8"/>
+  <path d="M0 720 L200 640 L380 702 L560 610 L740 700 L920 630 L1120 712 L1320 640 L1500 722 L1600 680 L1600 900 L0 900 Z" fill="#221e42" opacity="0.92"/>
+  <path d="M0 820 L260 740 L520 812 L800 730 L1080 812 L1360 750 L1600 820 L1600 900 L0 900 Z" fill="#120f28"/>
+  <rect y="632" width="1600" height="130" fill="#9b8ce0" opacity="0.10"/>
+</svg>

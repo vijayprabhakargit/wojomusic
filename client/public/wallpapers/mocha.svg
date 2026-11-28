@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a1a"/><stop offset="0.5" stop-color="#2a1d12"/><stop offset="1" stop-color="#150d07"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.62" cy="0.34" r="0.55">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.9"/><stop offset="0.5" stop-color="#e0a860" stop-opacity="0.35"/><stop offset="1" stop-color="#e0a860" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <circle cx="1000" cy="300" r="120" fill="#ffe6bf" opacity="0.55"/>
+  <g fill="#6b4a2a" filter="url(#soft)" opacity="0.75">
+    <rect x="180" y="360" width="14" height="460" rx="7"/>
+    <rect x="250" y="300" width="12" height="520" rx="6"/>
+    <rect x="320" y="400" width="15" height="420" rx="7"/>
+    <rect x="1180" y="340" width="14" height="480" rx="7"/>
+    <rect x="1250" y="280" width="12" height="540" rx="6"/>
+    <rect x="1330" y="380" width="15" height="440" rx="7"/>
+  </g>
+  <g fill="#a97c46" filter="url(#soft)" opacity="0.6">
+    <circle cx="420" cy="240" r="26"/><circle cx="470" cy="300" r="18"/><circle cx="380" cy="330" r="14"/>
+    <circle cx="1080" cy="220" r="22"/><circle cx="1140" cy="290" r="16"/><circle cx="1020" cy="320" r="12"/>
+    <circle cx="720" cy="180" r="16"/><circle cx="820" cy="240" r="12"/>
+  </g>
+  <path d="M0 720 L300 660 L620 720 L940 660 L1260 720 L1600 670 L1600 900 L0 900 Z" fill="#241708" opacity="0.9"/>
+  <rect y="640" width="1600" height="120" fill="#e0a860" opacity="0.08"/>
+</svg>

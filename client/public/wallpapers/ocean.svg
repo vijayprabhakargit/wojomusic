@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050d1b"/><stop offset="0.5" stop-color="#0a2036"/><stop offset="0.72" stop-color="#123a58"/><stop offset="1" stop-color="#04101f"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.66" cy="0.24" r="0.4">
+      <stop offset="0" stop-color="#dcecff" stop-opacity="0.9"/><stop offset="1" stop-color="#dcecff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bcd8f5" stop-opacity="0.35"/><stop offset="1" stop-color="#bcd8f5" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#moon)"/>
+  <g filter="url(#soft)" opacity="0.5">
+    <ellipse cx="520" cy="250" rx="280" ry="46" fill="#1c3d5c"/>
+    <ellipse cx="900" cy="200" rx="220" ry="38" fill="#25506f"/>
+    <ellipse cx="1240" cy="300" rx="260" ry="42" fill="#1a3a56"/>
+  </g>
+  <circle cx="1055" cy="215" r="70" fill="#eaf3ff" opacity="0.9"/>
+  <rect x="940" y="648" width="230" height="252" fill="url(#refl)"/>
+  <rect y="648" width="1600" height="3" fill="#9fc4e6" opacity="0.35"/>
+  <g stroke="#bcd8f5" stroke-linecap="round" opacity="0.35">
+    <path d="M60 700 H340" stroke-width="2"/><path d="M420 730 H760" stroke-width="2.5"/>
+    <path d="M200 770 H560" stroke-width="2"/><path d="M760 790 H1180" stroke-width="2.5"/>
+    <path d="M980 720 H1340" stroke-width="2"/><path d="M60 830 H460" stroke-width="3"/>
+    <path d="M520 850 H960" stroke-width="2.5"/><path d="M1040 840 H1480" stroke-width="2"/>
+  </g>
+  <rect y="620" width="1600" height="80" fill="#9fc4e6" opacity="0.10"/>
+</svg>
