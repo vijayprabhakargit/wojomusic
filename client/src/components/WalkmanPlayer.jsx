@@ -3,12 +3,93 @@ import React from 'react';
 const sourceLabel = (song) => {
   if (!song) return null;
   switch (song.source) {
-    case 'youtube': return '🎬 YouTube';
-    case 'gdrive': return '☁ Drive';
-    case 'local-device': return song.held ? '📱 Local · waiting' : '📱 Local · ready';
-    default: return '📁 Upload';
+    case 'youtube': return 'YouTube';
+    case 'gdrive': return 'Drive';
+    case 'local-device': return song.held ? 'Local · waiting' : 'Local · ready';
+    default: return 'Upload';
   }
 };
+
+/* ---- minimalist outline icons ---- */
+const I = {
+  prev: (
+    <>
+      <path d="M6 5v14" />
+      <path d="M19 5.5v13L9 12z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  next: (
+    <>
+      <path d="M18 5v14" />
+      <path d="M5 5.5v13L15 12z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  play: <path d="M7 5.2v13.6L19 12z" fill="currentColor" stroke="none" />,
+  pause: (
+    <>
+      <rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor" stroke="none" />
+      <rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  shuffle: (
+    <>
+      <path d="M16 3h5v5" />
+      <path d="M21 3l-7.2 7.2" />
+      <path d="M8 21H3v-5" />
+      <path d="M3 21l7.2-7.2" />
+      <path d="M21 16v5h-5" />
+      <path d="M14.5 14.5 21 21" />
+      <path d="M3 3l5.5 5.5" />
+    </>
+  ),
+  repeat: (
+    <>
+      <path d="M17 2l4 4-4 4" />
+      <path d="M3 12V9a4 4 0 0 1 4-4h14" />
+      <path d="M7 22l-4-4 4-4" />
+      <path d="M21 12v3a4 4 0 0 1-4 4H3" />
+    </>
+  ),
+  volume: (
+    <>
+      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
+      <path d="M15.5 8.6a5 5 0 0 1 0 6.8" />
+      <path d="M18.4 5.8a9 9 0 0 1 0 12.4" />
+    </>
+  ),
+  queue: (
+    <>
+      <path d="M4 6h11" />
+      <path d="M4 12h11" />
+      <path d="M4 18h7" />
+      <path d="M16 16.5v-6l5 3z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="3" y="6" width="13" height="12" rx="2.5" />
+      <path d="M16 10.5 21 8v8l-5-2.5z" />
+    </>
+  ),
+};
+
+function Icon({ name, size = 20, active = false }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={active ? 2.1 : 1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {I[name]}
+    </svg>
+  );
+}
 
 export default function WalkmanPlayer({
   _playerState,
@@ -26,16 +107,29 @@ export default function WalkmanPlayer({
   onSeek,
   onAddSource,
   myInfo,
-  videoSlot,     // always-mounted node (e.g. YtIframePlayer) — audio keeps playing when collapsed
-  showVideo,     // false -> collapsed to 1px; true -> expands with a video screen
-  onToggleVideo, // shown when a YouTube video screen is available
-  compact        // true -> hide the art tile (used on mobile when video is shown)
+  videoSlot,
+  showVideo,
+  onToggleVideo,
+  compact,
+  artwork,
+  volume = 1,
+  onVolumeChange,
+  shuffle = false,
+  onToggleShuffle,
+  repeat = 'off',
+  onCycleRepeat,
+  queueOpen = false,
+  onToggleQueue,
+  queueCount = 0,
 }) {
   const initial = (currentSong?.title || '♪').trim().charAt(0).toUpperCase() || '♪';
+  const artist = currentSong?.artist || currentSong?.channelTitle || currentSong?.uploader || '';
+  const artSize = compact ? 104 : 172;
+  const volPct = Math.round(Math.max(0, Math.min(1, volume)) * 100);
 
   return (
-    <div className="aero" style={{ padding: '20px', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div className="aero player-panel player-in">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
 
         {/* Video screen — expands when shown, collapses to 1px (stays mounted) */}
         {videoSlot && (
@@ -66,44 +160,38 @@ export default function WalkmanPlayer({
         )}
 
         {/* Now playing */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div className="player-head">
           {!compact && (
-            <div className={`art-tile ${isPlaying ? 'pulse' : ''}`} style={{ width: '64px', height: '64px', flexShrink: 0, fontSize: '24px' }}>
-              <span style={{ position: 'relative', zIndex: 1 }}>{currentSong ? initial : '♪'}</span>
+            <div className="album-art" style={{ width: artSize, height: artSize }}>
+              {artwork ? (
+                <img key={artwork} src={artwork} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="art-initial" style={{ fontSize: artSize * 0.34 }}>
+                  {currentSong ? initial : '♪'}
+                </div>
+              )}
             </div>
           )}
+
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{
-              fontSize: '11px',
-              letterSpacing: '1.4px',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)',
-              marginBottom: '4px',
-            }}>
+            <div className="player-eyebrow">
               {isPlaying ? 'Now Playing' : currentSong ? 'Paused' : 'Nothing playing'}
             </div>
-            <div style={{
-              fontSize: '17px',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }} title={currentSong?.title}>
+            <div className="player-title" title={currentSong?.title}>
               {currentSong ? currentSong.title : 'Add songs to the queue'}
             </div>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginTop: '4px',
-              fontSize: '12px',
-              color: 'var(--text-secondary)',
-            }}>
-              {currentSong?.addedBy && <span>added by {currentSong.addedBy}</span>}
-              {currentSong && <span className="chip" style={{ padding: '2px 8px', fontSize: '10px' }}>{sourceLabel(currentSong)}</span>}
+            {artist && <div className="player-artist" title={artist}>{artist}</div>}
+            <div className="player-tags">
+              {currentSong?.addedBy && (
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  added by {currentSong.addedBy}
+                </span>
+              )}
+              {currentSong && <span className="chip" style={{ padding: '2px 9px', fontSize: '10px' }}>{sourceLabel(currentSong)}</span>}
+              {myInfo && <span className={`role-badge ${myInfo.role}`}>{myInfo.role}</span>}
             </div>
           </div>
+
           {isPlaying && (
             <div className="visualizer" aria-hidden="true">
               {Array.from({ length: 10 }).map((_, i) => <div key={i} className="visualizer-bar" />)}
@@ -120,65 +208,153 @@ export default function WalkmanPlayer({
           >
             <div className="progress-bar-fill" style={{ width: `${Math.min(progressPercent, 100)}%` }} />
           </div>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            marginTop: '8px',
-            fontSize: '12px',
-            color: 'var(--text-secondary)',
-            fontVariantNumeric: 'tabular-nums',
-          }}>
+          <div className="player-times">
             <span>{formatTime(localPosition)}</span>
             <span>{formatTime(duration)}</span>
           </div>
         </div>
 
         {/* Transport */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
-          <button className="icon-btn" onClick={onPrev} disabled={!canControl || !currentSong}
-            style={{ width: '48px', height: '48px', fontSize: '18px' }} title="Previous">⏮</button>
-          <button className="icon-btn primary" onClick={isPlaying ? onPause : onPlay}
-            disabled={!canControl} style={{ width: '68px', height: '68px', fontSize: '26px' }}
-            title={isPlaying ? 'Pause' : 'Play'}>
-            {isPlaying ? '⏸' : '▶'}
+        <div className="player-transport">
+          <button
+            type="button"
+            className={`icon-btn ghost${shuffle ? ' active' : ''}`}
+            onClick={onToggleShuffle}
+            disabled={!onToggleShuffle}
+            style={{ width: '42px', height: '42px' }}
+            title={shuffle ? 'Shuffle on' : 'Shuffle off'}
+            aria-pressed={shuffle}
+          >
+            <Icon name="shuffle" size={19} />
           </button>
-          <button className="icon-btn" onClick={onNext} disabled={!canControl || !currentSong}
-            style={{ width: '48px', height: '48px', fontSize: '18px' }} title="Next">⏭</button>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onPrev}
+            disabled={!canControl || !currentSong}
+            style={{ width: '52px', height: '52px' }}
+            title="Previous"
+          >
+            <Icon name="prev" size={22} />
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn primary"
+            onClick={isPlaying ? onPause : onPlay}
+            disabled={!canControl}
+            style={{ width: '72px', height: '72px' }}
+            title={isPlaying ? 'Pause' : 'Play'}
+          >
+            <Icon name={isPlaying ? 'pause' : 'play'} size={30} />
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onNext}
+            disabled={!canControl || !currentSong}
+            style={{ width: '52px', height: '52px' }}
+            title="Next"
+          >
+            <Icon name="next" size={22} />
+          </button>
+
+          <button
+            type="button"
+            className={`icon-btn ghost${repeat !== 'off' ? ' active' : ''}`}
+            onClick={onCycleRepeat}
+            disabled={!onCycleRepeat}
+            style={{ width: '42px', height: '42px', position: 'relative' }}
+            title={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat off'}
+            aria-pressed={repeat !== 'off'}
+          >
+            <Icon name="repeat" size={19} />
+            {repeat === 'one' && (
+              <span style={{
+                position: 'absolute', top: '2px', right: '3px',
+                fontSize: '9px', fontWeight: 800, lineHeight: 1,
+                color: 'var(--accent)',
+              }}>1</span>
+            )}
+          </button>
         </div>
 
-        {/* Status + actions */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '10px',
-          borderTop: '1px solid var(--border)',
-          paddingTop: '14px',
-          flexWrap: 'wrap',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{
-              display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%',
-              background: isPlaying ? 'var(--success)' : 'var(--text-muted)',
-              boxShadow: isPlaying ? '0 0 0 4px rgba(127,200,169,0.18)' : 'none',
-            }} />
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-              {isPlaying ? 'Playing' : currentSong ? 'Paused' : 'Ready'}
-            </span>
-            {myInfo && <span className={`role-badge ${myInfo.role}`} style={{ marginLeft: '4px' }}>{myInfo.role}</span>}
+        {/* Extra controls: volume + queue + add */}
+        <div className="player-extra">
+          <div className="volume">
+            <button
+              type="button"
+              className="icon-btn ghost"
+              style={{ width: '34px', height: '34px', border: 'none' }}
+              onClick={() => onVolumeChange && onVolumeChange(volume > 0 ? 0 : 1)}
+              title={volume > 0 ? 'Mute' : 'Unmute'}
+            >
+              <Icon name="volume" size={18} />
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={volPct}
+              onChange={(e) => onVolumeChange && onVolumeChange(Number(e.target.value) / 100)}
+              aria-label="Volume"
+            />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              className={`icon-btn ghost${queueOpen ? ' active' : ''}`}
+              onClick={onToggleQueue}
+              disabled={!onToggleQueue}
+              style={{ width: '42px', height: '42px', position: 'relative' }}
+              title={queueOpen ? 'Hide queue' : 'Show queue'}
+              aria-pressed={queueOpen}
+            >
+              <Icon name="queue" size={19} />
+              {queueCount > 0 && (
+                <span style={{
+                  position: 'absolute', top: '-3px', right: '-3px',
+                  minWidth: '16px', height: '16px', padding: '0 4px',
+                  borderRadius: '999px', background: 'var(--accent)', color: 'var(--accent-ink)',
+                  fontSize: '10px', fontWeight: 700, display: 'flex',
+                  alignItems: 'center', justifyContent: 'center',
+                }}>{queueCount}</span>
+              )}
+            </button>
+
             {onToggleVideo && (
-              <button className="btn" onClick={onToggleVideo} style={{ padding: '7px 14px', fontSize: '13px' }}
-                title={showVideo ? 'Hide the video screen' : 'Show the video screen (audio keeps playing)'}>
-                {showVideo ? '🎬 Hide video' : '🎬 Show video'}
+              <button
+                type="button"
+                className={`icon-btn ghost${showVideo ? ' active' : ''}`}
+                onClick={onToggleVideo}
+                style={{ width: '42px', height: '42px' }}
+                title={showVideo ? 'Hide the video screen' : 'Show the video screen (audio keeps playing)'}
+                aria-pressed={showVideo}
+              >
+                <Icon name="video" size={19} />
               </button>
             )}
-            <button className="btn primary" onClick={onAddSource} style={{ padding: '7px 16px', fontSize: '13px' }}>
+
+            <button className="btn primary" onClick={onAddSource} style={{ padding: '9px 18px', fontSize: '13px' }}>
               ＋ Add song
             </button>
           </div>
+        </div>
+
+        {/* Status */}
+        <div className="player-status">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span className={`status-dot ${isPlaying ? 'on' : 'off'}`} />
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+              {isPlaying ? 'Playing' : currentSong ? 'Paused' : 'Ready'}
+            </span>
+          </div>
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '.4px' }}>
+            Synced for everyone
+          </span>
         </div>
 
       </div>

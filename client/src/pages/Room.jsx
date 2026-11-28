@@ -6,8 +6,13 @@ import QueuePanel from '../components/QueuePanel';
 import Chat from '../components/Chat';
 import Participants from '../components/Participants';
 import SearchPanel from '../components/SearchPanel';
+import CatLogo from '../components/CatLogo';
+import Wallpaper from '../components/Wallpaper';
+import ThemePicker from '../components/ThemePicker';
 import { getLocalObjectUrl, hasLocalFile } from '../utils/localFiles';
-import { songArtwork } from '../utils/artwork';
+import { songArtworkUrl } from '../utils/artwork';
+import { accentFromImage, applyAccent } from '../utils/accent';
+import { useTheme } from '../hooks/useTheme';
 
 // Extract an 11-char video id from any common YouTube URL shape
 const extractYtId = (url) => {
@@ -61,6 +66,24 @@ export default function Room({ socket, onLeave }) {
   const [collapsed, setCollapsed] = useState({ queue: false, search: true, chat: false });
   const toggleCollapsed = (panel) => setCollapsed((prev) => ({ ...prev, [panel]: !prev[panel] }));
 
+  // Aero player preferences (client-side, remembered per browser).
+  const [volume, setVolume] = useState(() => {
+    try { const v = localStorage.getItem('wojo:volume'); return v === null ? 1 : Number(v); } catch { return 1; }
+  });
+  const [shuffle, setShuffle] = useState(() => {
+    try { return localStorage.getItem('wojo:shuffle') === '1'; } catch { return false; }
+  });
+  const [repeat, setRepeat] = useState(() => {
+    try { return localStorage.getItem('wojo:repeat') || 'off'; } catch { return 'off'; }
+  });
+  const [showThemes, setShowThemes] = useState(false);
+
+  useEffect(() => { try { localStorage.setItem('wojo:volume', String(volume)); } catch { /* ignore */ } }, [volume]);
+  useEffect(() => { try { localStorage.setItem('wojo:shuffle', shuffle ? '1' : '0'); } catch { /* ignore */ } }, [shuffle]);
+  useEffect(() => { try { localStorage.setItem('wojo:repeat', repeat); } catch { /* ignore */ } }, [repeat]);
+
+  const cycleRepeat = () => setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'));
+
   // Track viewport size reactively so layout responds to resizes
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -71,14 +94,29 @@ export default function Room({ socket, onLeave }) {
     const { playerState, queue, participants, myInfo, roomId, isConnected } = socket;
   const currentSong = playerState?.currentSong;
 
-  // Aero backdrop: use the current song's album art as the blurred background;
-  // fall back to the palette's default wallpaper when a song has no artwork.
+  // Aero backdrop: the current song's album art crossfades in as the wallpaper
+  // (falls back to the theme's default wallpaper when a song has no artwork).
+  const artworkUrl = songArtworkUrl(currentSong);
+
+  // Dynamic accent: derive a muted accent from the artwork. Cross-origin
+  // thumbnails that block canvas reads simply resolve null and the theme's own
+  // accent stays in place.
   useEffect(() => {
-    const art = songArtwork(currentSong);
-    const root = document.documentElement;
-    if (art) root.style.setProperty('--wallpaper', art);
-    else root.style.removeProperty('--wallpaper');
-  }, [currentSong?.id, currentSong?.videoId]);
+    let cancelled = false;
+    if (!artworkUrl) { applyAccent(null); return undefined; }
+    accentFromImage(artworkUrl).then((palette) => {
+      if (!cancelled) applyAccent(palette);
+    });
+    return () => { cancelled = true; };
+  }, [artworkUrl]);
+
+  // Restore the theme accent when leaving the room.
+  useEffect(() => () => applyAccent(null), []);
+
+  // Switching the theme drops any artwork accent override so the new theme's
+  // own accent shows through (until the next song re-derives one).
+  const [theme] = useTheme();
+  useEffect(() => { applyAccent(null); }, [theme]);
 
     // Active playback engine: 'yt' (IFrame API) or 'audio' (local/gdrive/legacy)
   // On mobile, prefer the <audio> element when the server has extracted a
@@ -187,6 +225,32 @@ export default function Room({ socket, onLeave }) {
 
   // Determine if I can control playback
   const canControl = myInfo && (myInfo.role === 'admin' || myInfo.role === 'moderator');
+
+  // Keep the active engine's volume in sync with the local preference.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
+  useEffect(() => {
+    if (ytReady && ytRef.current?.setVolume) ytRef.current.setVolume(volume);
+  }, [ytReady, volume]);
+
+  // Track-end behaviour honours the local shuffle / repeat preferences for the
+  // controlling client (everyone else follows the broadcast). Kept in a ref so
+  // the engine callbacks always see the latest values.
+  const endedRef = useRef(null);
+  const handleTrackEnded = () => {
+    if (!canControl) return;
+    if (repeat === 'one') { socket.seek(0); socket.play(); return; }
+    if (shuffle && queue && queue.length > 1) {
+      const currentIndex = playerState?.currentIndex ?? -1;
+      const candidates = queue.map((_, i) => i).filter((i) => i !== currentIndex);
+      const idx = candidates[Math.floor(Math.random() * candidates.length)];
+      if (idx !== undefined) { socket.playFromQueue(idx); return; }
+    }
+    socket.nextTrack();
+  };
+  endedRef.current = handleTrackEnded;
 
   // Copy room ID to clipboard
   const copyRoomId = () => {
@@ -449,12 +513,12 @@ export default function Room({ socket, onLeave }) {
         ref={audioRef}
         preload="auto"
         onLoadedMetadata={() => setAudioReady(true)}
-        onEnded={() => {
-          if (canControl) socket.nextTrack();
-        }}
+        onEnded={() => endedRef.current && endedRef.current()}
         onError={(e) => console.error('Audio error:', e.target.error)}
         style={{ display: 'none' }}
       />
+
+      <Wallpaper artwork={artworkUrl} />
 
       {/* YouTube IFrame engine is mounted inside WalkmanPlayer's video
                 section (always rendered -> audio never stops, video toggles). */}
@@ -470,14 +534,17 @@ export default function Room({ socket, onLeave }) {
         gap: '10px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img src="/logo.svg" alt="Wojo" style={{ width: '34px', height: '34px', borderRadius: '9px' }} />
-          <span style={{ fontSize: '16px', fontWeight: 700 }}>Wojo Music</span>
+          <CatLogo size={34} style={{ borderRadius: '9px' }} />
+          <span style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-display)' }}>Wojo Music</span>
           {!isConnected && (
             <span className="chip" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>● Disconnected</span>
           )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button className="btn" onClick={() => setShowThemes(true)} style={{ padding: '7px 14px', fontSize: '13px' }} title="Change theme">
+            🎨 Theme
+          </button>
           <span className="chip" style={{ letterSpacing: '2px', fontWeight: 700, color: 'var(--text-primary)' }}>
             {roomId}
           </span>
@@ -509,6 +576,7 @@ export default function Room({ socket, onLeave }) {
           <WalkmanPlayer
             playerState={playerState}
             currentSong={currentSong}
+            artwork={artworkUrl}
             isPlaying={playerState?.isPlaying}
             canControl={canControl}
             localPosition={localPosition}
@@ -520,25 +588,32 @@ export default function Room({ socket, onLeave }) {
             onNext={() => socket.nextTrack()}
             onPrev={() => socket.prevTrack()}
             onSeek={handleSeek}
-                        onAddSource={() => setShowSourceModal(true)}
-                        compact={isMobile && showVideo}
-                                    myInfo={myInfo}
-                                    videoSlot={isYtMode ? (
-                                      <YtIframePlayer
-                                        ref={ytRef}
-                                        videoId={ytVideoId}
-                                        startAt={ytStartAt}
-                                        onReady={() => setYtReady(true)}
-                                        onStateChange={(s) => setYtState(s)}
-                                        onEnded={() => {
-                                          if (canControl) socket.nextTrack();
-                                        }}
-                                        onError={(code) => setYtError(code)}
-                                      />
-                                    ) : null}
-                                    showVideo={showVideo && !ytError}
-                                                onToggleVideo={isYtMode && !ytError ? () => setShowVideo(v => !v) : undefined}
-                                              />
+            onAddSource={() => setShowSourceModal(true)}
+            compact={isMobile && showVideo}
+            myInfo={myInfo}
+            volume={volume}
+            onVolumeChange={setVolume}
+            shuffle={shuffle}
+            onToggleShuffle={() => setShuffle((s) => !s)}
+            repeat={repeat}
+            onCycleRepeat={cycleRepeat}
+            queueOpen={isMobile ? false : !collapsed.queue}
+            onToggleQueue={isMobile ? () => setShowMobileQueue(true) : () => toggleCollapsed('queue')}
+            queueCount={queue?.length || 0}
+            videoSlot={isYtMode ? (
+              <YtIframePlayer
+                ref={ytRef}
+                videoId={ytVideoId}
+                startAt={ytStartAt}
+                onReady={() => setYtReady(true)}
+                onStateChange={(s) => setYtState(s)}
+                onEnded={() => endedRef.current && endedRef.current()}
+                onError={(code) => setYtError(code)}
+              />
+            ) : null}
+            showVideo={showVideo && !ytError}
+            onToggleVideo={isYtMode && !ytError ? () => setShowVideo(v => !v) : undefined}
+          />
 
           {/* Local Play: this device hasn't selected the file yet */}
           {currentSong?.source === 'local-device' && !hasLocalFile(currentSong.mediaKey) && (
@@ -883,6 +958,31 @@ export default function Room({ socket, onLeave }) {
           )}
         </div>
       </div>
+
+      {/* Theme picker modal */}
+      {showThemes && (
+        <div
+          onClick={() => setShowThemes(false)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 2000,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '20px', background: 'rgba(6, 7, 12, 0.5)',
+            backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+          }}
+        >
+          <div
+            className="aero"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: '440px', padding: '22px' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <strong style={{ fontFamily: 'var(--font-display)', fontSize: '16px' }}>Choose your look</strong>
+              <button className="icon-btn" onClick={() => setShowThemes(false)} style={{ width: '34px', height: '34px' }} title="Close">✕</button>
+            </div>
+            <ThemePicker />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

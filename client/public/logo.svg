@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#272119"/>
+  <rect width="64" height="64" rx="16" fill="#14141C"/>
   <!-- ears -->
-  <path d="M15 24 L11 7 L28 18 Z" fill="#F8F1E7"/>
-  <path d="M49 24 L53 7 L36 18 Z" fill="#F8F1E7"/>
-  <path d="M17.2 21 L14.6 11.8 L25 18.6 Z" fill="#D4A373"/>
-  <path d="M46.8 21 L49.4 11.8 L39 18.6 Z" fill="#D4A373"/>
+  <path d="M15 24 L11 7 L28 18 Z" fill="#F5F4F8"/>
+  <path d="M49 24 L53 7 L36 18 Z" fill="#F5F4F8"/>
+  <path d="M17.2 21 L14.6 11.8 L25 18.6 Z" fill="#F0B357"/>
+  <path d="M46.8 21 L49.4 11.8 L39 18.6 Z" fill="#F0B357"/>
   <!-- head -->
-  <ellipse cx="32" cy="37" rx="21" ry="19" fill="#F8F1E7"/>
+  <ellipse cx="32" cy="37" rx="21" ry="19" fill="#F5F4F8"/>
   <!-- headphone band -->
-  <path d="M11 35 C11 14 53 14 53 35" fill="none" stroke="#8B5E3C" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M11 35 C11 14 53 14 53 35" fill="none" stroke="#D89A45" stroke-width="4.5" stroke-linecap="round"/>
   <!-- ear cups -->
-  <ellipse cx="11.5" cy="37" rx="5.5" ry="9" fill="#D4A373"/>
-  <ellipse cx="52.5" cy="37" rx="5.5" ry="9" fill="#D4A373"/>
+  <ellipse cx="11.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
+  <ellipse cx="52.5" cy="37" rx="5.5" ry="9" fill="#F0B357"/>
   <!-- eyes -->
-  <circle cx="24.5" cy="38" r="3.1" fill="#2A1F14"/>
-  <circle cx="39.5" cy="38" r="3.1" fill="#2A1F14"/>
+  <circle cx="24.5" cy="38" r="3.1" fill="#1B1410"/>
+  <circle cx="39.5" cy="38" r="3.1" fill="#1B1410"/>
   <circle cx="25.6" cy="36.9" r="1" fill="#FFFFFF"/>
   <circle cx="40.6" cy="36.9" r="1" fill="#FFFFFF"/>
   <!-- nose -->
-  <path d="M32 42.5 L29.6 44.6 L34.4 44.6 Z" fill="#D4A373"/>
+  <path d="M32 42.5 L29.6 44.6 L34.4 44.6 Z" fill="#F0B357"/>
   <!-- mouth -->
-  <path d="M32 44.6 V46.6 M32 46.6 Q29.5 48.8 27.5 46.6 M32 46.6 Q34.5 48.8 36.5 46.6" fill="none" stroke="#2A1F14" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M32 44.6 V46.6 M32 46.6 Q29.5 48.8 27.5 46.6 M32 46.6 Q34.5 48.8 36.5 46.6" fill="none" stroke="#1B1410" stroke-width="1.1" stroke-linecap="round"/>
   <!-- whiskers -->
-  <path d="M17 49 L8 47 M18 52 L9 53 M47 49 L56 47 M46 52 L55 53" fill="none" stroke="#8B5E3C" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M17 49 L8 47 M18 52 L9 53 M47 49 L56 47 M46 52 L55 53" fill="none" stroke="#D89A45" stroke-width="1.1" stroke-linecap="round"/>
 </svg>

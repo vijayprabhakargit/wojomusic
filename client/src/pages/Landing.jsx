@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import CatLogo from '../components/CatLogo';
+import Wallpaper from '../components/Wallpaper';
+import ThemePicker from '../components/ThemePicker';
 
 export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
   const [tab, setTab] = useState('create'); // 'create' | 'join'
@@ -55,17 +58,15 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '36px 32px' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 20px', position: 'relative' }}>
+      <Wallpaper artwork={null} />
+
+      <div className="card player-in" style={{ maxWidth: '500px', width: '100%', padding: '34px 30px' }}>
 
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <img
-            src="/logo.svg"
-            alt="Wojo Music"
-            style={{ width: '76px', height: '76px', margin: '0 auto 14px', display: 'block', borderRadius: '18px', boxShadow: 'var(--shadow-sm)' }}
-          />
-          <h1 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.3px', marginBottom: '6px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '26px' }}>
+          <CatLogo size={78} style={{ display: 'block', margin: '0 auto 14px', borderRadius: '20px', boxShadow: 'var(--shadow-sm)' }} />
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: 800, letterSpacing: '-0.4px', marginBottom: '6px' }}>
             Wojo Music
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Listen together, perfectly in sync.</p>
@@ -198,7 +199,16 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
           </div>
         )}
 
-        <div style={{ marginTop: '26px', paddingTop: '16px', borderTop: '1px solid var(--border)', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
+        {/* Theme picker — choose your look right on the homepage */}
+        <div style={{ marginTop: '26px', paddingTop: '20px', borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-display)' }}>Choose your look</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Applies instantly</span>
+          </div>
+          <ThemePicker />
+        </div>
+
+        <div style={{ marginTop: '22px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
           Uploaded files · YouTube · Google Drive · Local play — synced for everyone.
         </div>
       </div>

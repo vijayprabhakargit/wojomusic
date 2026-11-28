@@ -114,6 +114,11 @@ const YtIframePlayer = forwardRef(function YtIframePlayer(
       return isNaN(t) ? 0 : t;
     },
     getPlayerState: () => playerRef.current?.getPlayerState?.() ?? -1,
+    setVolume: (v) => {
+      const pct = Math.max(0, Math.min(100, Math.round((v <= 1 ? v * 100 : v))));
+      playerRef.current?.setVolume?.(pct);
+    },
+    getVolume: () => playerRef.current?.getVolume?.() ?? 100,
     getDuration: () => {
       const p = playerRef.current;
       if (!p || !p.getDuration) return 0;
