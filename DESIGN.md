@@ -221,12 +221,16 @@ Controller Client          Server           Other Clients
 
 Warm, minimal, tinted. Shared across web and Android so both clients match.
 
-**Palette** (dark default; light variant on web via `prefers-color-scheme`):
-- Background `#17141A` (warm plum-charcoal) · Surface `#201C24` · Surface variant `#2A2331`
-- Text primary `#F1E9DE` (cream) · secondary `#B0A395` · muted `#7E7264`
-- Accent `#B9A7E6` (muted purple) · strong `#9E88D8` · ink `#1A1424`
-- Brown `#C9A57E` (camel) · danger `#E57373` · success `#7FC8A9`
-- Light (web): bg `#F6F1EA`, surface `#FFFFFF`, accent `#6C5AA0`, brown `#9A6B43`, text `#2B2420`
+**Palette** — "old money" (dark default; light variant on web via `prefers-color-scheme`):
+- Background `#1B1714` (espresso) · Surface `#241E19` · Surface variant `#2E2620`
+- Text primary `#F3EADB` (cream) · secondary `#C6B7A4` · muted `#8E8072`
+- Accent `#C99A8C` (dusty rose) · strong `#B37D6E` (rosewood) · ink `#241A16`
+- Camel `#A67B5B` · brass `#C2A878` · burgundy `#8C4A56` · danger `#C1736A` · sage `#8AA277`
+- Light (web): bg `#F4EDE1` (ivory), surface `#FFFFFF`, accent `#A96B5F`, brown `#8B6F47`, text `#2B2420`
+
+**Logo:** a cute cat with headphones — `client/public/favicon.svg` + `logo.svg` (web) and `ic_cat_headphones.xml` / `ic_launcher_foreground.xml` (Android), used in the landing + room headers and the app icon.
+
+**Aero player:** the web player uses an `.aero` surface (heavy blur, top sheen, inner highlight); the Android `PlayerBar` mirrors it with a vertical glass gradient + top sheen.
 
 **Principles** (inspired by modern music apps such as Echo Music — principles only, no code copied):
 - Translucent, blurred surfaces (glassmorphism) with subtle 1px borders.

@@ -34,7 +34,7 @@ export default function WalkmanPlayer({
   const initial = (currentSong?.title || '♪').trim().charAt(0).toUpperCase() || '♪';
 
   return (
-    <div className="card" style={{ padding: '20px', position: 'relative', overflow: 'hidden' }}>
+    <div className="aero" style={{ padding: '20px', position: 'relative', overflow: 'hidden' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
         {/* Video screen — expands when shown, collapses to 1px (stays mounted) */}

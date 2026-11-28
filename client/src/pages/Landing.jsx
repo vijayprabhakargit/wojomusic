@@ -60,9 +60,11 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div className="art-tile" style={{ width: '72px', height: '72px', margin: '0 auto 14px', fontSize: '32px' }}>
-            <span style={{ position: 'relative', zIndex: 1 }}>♪</span>
-          </div>
+          <img
+            src="/logo.svg"
+            alt="Wojo Music"
+            style={{ width: '76px', height: '76px', margin: '0 auto 14px', display: 'block', borderRadius: '18px', boxShadow: 'var(--shadow-sm)' }}
+          />
           <h1 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.3px', marginBottom: '6px' }}>
             Wojo Music
           </h1>

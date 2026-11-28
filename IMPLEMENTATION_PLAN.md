@@ -639,6 +639,24 @@ consistently on web and Android. Reference for principles (not code): Echo Music
 - [x] **21.7** Docs: DESIGN.md "Design System" section (palette + principles +
   implementation).
 
+## Section 22 - UI refinement: old-money palette, cat logo, Aero player
+
+Follow-up polish after the first revamp (the lavender palette didn't land).
+
+- [x] **22.1** Palette: replaced the lavender/purple theme with an "old money"
+  scheme — cream + camel-brown + dusty rose + brass, muted burgundy/sage.
+  Web tokens in `index.css` (dark + light); Android `WojoColors.kt` + `darkColorScheme`.
+- [x] **22.2** Logo: new cute cat-with-headphones mark. Web `favicon.svg` + new
+  `logo.svg`; Android `ic_cat_headphones.xml`, `ic_launcher_foreground.xml`
+  (adaptive-icon safe-zone group) and `ic_launcher_background.xml`. Wired into the
+  landing + room headers (web) and the app icon (Android).
+- [x] **22.3** Aero player: web `.aero` surface (heavy blur + top sheen + inner
+  highlight) applied to `WalkmanPlayer`; Android `PlayerBar` rebuilt as a glass
+  panel (vertical gradient + top sheen + border) with a rose-gradient play button.
+- [x] **22.4** Verified: web `npm run build` + lint clean; Android
+  `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+
+
 
 
 

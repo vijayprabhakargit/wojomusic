@@ -460,9 +460,7 @@ export default function Room({ socket, onLeave }) {
         gap: '10px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div className="art-tile" style={{ width: '34px', height: '34px', fontSize: '17px' }}>
-            <span style={{ position: 'relative', zIndex: 1 }}>♪</span>
-          </div>
+          <img src="/logo.svg" alt="Wojo" style={{ width: '34px', height: '34px', borderRadius: '9px' }} />
           <span style={{ fontSize: '16px', fontWeight: 700 }}>Wojo Music</span>
           {!isConnected && (
             <span className="chip" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>● Disconnected</span>

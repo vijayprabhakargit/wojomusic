@@ -1,46 +1,48 @@
 /* ==========================================================================
    Wojo Music — Design System
-   Warm, minimal, tinted (cream / brown / muted purple). Translucent, rounded,
-   soft-shadow surfaces inspired by modern music apps (glassmorphism).
+   "Old money" palette: cream / camel-brown / dusty rose / brass, with muted
+   burgundy + sage. Translucent, rounded, softly-lit surfaces (Aero-inspired).
    Legacy class names (.cassette-frame, .walkman-btn, .walkman-input, ...) are
    kept as aliases so older components restyle automatically.
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Warm dark palette (default) */
-  --bg: #17141A;
-  --bg-2: #1E1A22;
-  --bg-3: #262030;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-2: rgba(255, 255, 255, 0.07);
-  --surface-solid: #221D29;
-  --border: rgba(239, 231, 220, 0.10);
-  --border-strong: rgba(239, 231, 220, 0.20);
+  /* Warm dark palette (default) — espresso + cream */
+  --bg: #1B1714;
+  --bg-2: #241E19;
+  --bg-3: #2E2620;
+  --surface: rgba(244, 236, 224, 0.05);
+  --surface-2: rgba(244, 236, 224, 0.08);
+  --surface-solid: #241E19;
+  --border: rgba(244, 236, 224, 0.12);
+  --border-strong: rgba(244, 236, 224, 0.22);
 
-  --text-primary: #F1E9DE;
-  --text-secondary: #B0A395;
-  --text-muted: #7E7264;
+  --text-primary: #F3EADB;
+  --text-secondary: #C6B7A4;
+  --text-muted: #8E8072;
 
-  --accent: #B9A7E6;
-  --accent-rgb: 185, 167, 230;
-  --accent-strong: #9E88D8;
-  --accent-ink: #1A1424;
-  --brown: #C9A57E;
-  --cream: #F1E9DE;
+  --accent: #C99A8C;          /* dusty rose */
+  --accent-rgb: 201, 154, 140;
+  --accent-strong: #B37D6E;   /* rosewood */
+  --accent-ink: #241A16;
+  --brown: #A67B5B;           /* camel */
+  --gold: #C2A878;            /* brass */
+  --burgundy: #8C4A56;
+  --cream: #F3EADB;
 
-  --danger: #E57373;
-  --success: #7FC8A9;
-  --info: #8FB8E0;
+  --danger: #C1736A;          /* muted terracotta */
+  --success: #8AA277;         /* muted sage */
+  --info: #A7B3C0;
 
   --radius-sm: 10px;
   --radius: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow: 0 10px 34px rgba(0, 0, 0, 0.38);
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
-  --blur: saturate(140%) blur(18px);
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --blur: saturate(150%) blur(20px);
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   /* Legacy aliases */
@@ -58,25 +60,29 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #F6F1EA;
+    --bg: #F4EDE1;            /* ivory */
     --bg-2: #FFFFFF;
-    --bg-3: #EFE7DC;
+    --bg-3: #EBE1D1;
     --surface: rgba(255, 255, 255, 0.72);
-    --surface-2: rgba(107, 79, 58, 0.06);
+    --surface-2: rgba(58, 44, 34, 0.06);
     --surface-solid: #FFFFFF;
-    --border: rgba(107, 79, 58, 0.14);
-    --border-strong: rgba(107, 79, 58, 0.26);
+    --border: rgba(58, 44, 34, 0.14);
+    --border-strong: rgba(58, 44, 34, 0.26);
     --text-primary: #2B2420;
-    --text-secondary: #6E6155;
-    --text-muted: #9A8C7D;
-    --accent: #6C5AA0;
-    --accent-rgb: 108, 90, 160;
-    --accent-strong: #5A4A8C;
+    --text-secondary: #6B5D4F;
+    --text-muted: #9A8C7C;
+    --accent: #A96B5F;        /* rosewood */
+    --accent-rgb: 169, 107, 95;
+    --accent-strong: #8F554B;
     --accent-ink: #FFFFFF;
-    --brown: #9A6B43;
-    --cream: #F6F1EA;
-    --shadow: 0 10px 30px rgba(60, 40, 20, 0.12);
-    --shadow-sm: 0 4px 16px rgba(60, 40, 20, 0.08);
+    --brown: #8B6F47;
+    --gold: #B08D57;
+    --burgundy: #7A3B4A;
+    --cream: #F4EDE1;
+    --danger: #A9544B;
+    --success: #6F8759;
+    --shadow: 0 12px 32px rgba(58, 44, 34, 0.14);
+    --shadow-sm: 0 4px 16px rgba(58, 44, 34, 0.10);
   }
 }
 
@@ -85,8 +91,8 @@
 body {
   font-family: var(--font);
   background:
-    radial-gradient(1200px 620px at 12% -12%, rgba(var(--accent-rgb), 0.20), transparent 60%),
-    radial-gradient(900px 520px at 102% -4%, rgba(201, 165, 126, 0.12), transparent 55%),
+    radial-gradient(1200px 620px at 12% -12%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+    radial-gradient(900px 520px at 102% -4%, rgba(166, 123, 91, 0.14), transparent 55%),
     var(--bg);
   background-attachment: fixed;
   color: var(--text-primary);
@@ -120,6 +126,26 @@ body {
   border-radius: var(--radius);
 }
 
+/* ---------- Aero surface (glossy, glassy) ---------- */
+.aero {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+.aero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+}
+
 /* ---------- Buttons ---------- */
 .walkman-btn,
 .btn {
@@ -145,7 +171,7 @@ body {
   border-color: transparent;
   color: var(--accent-ink);
   font-weight: 600;
-  box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.34);
+  box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .walkman-btn.primary:hover,
 .btn.primary:hover { filter: brightness(1.06); }
@@ -172,7 +198,7 @@ body {
   background: linear-gradient(135deg, var(--accent), var(--accent-strong));
   border-color: transparent;
   color: var(--accent-ink);
-  box-shadow: 0 8px 26px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 8px 26px rgba(var(--accent-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 /* ---------- Inputs ---------- */
@@ -248,7 +274,7 @@ body {
   letter-spacing: .6px;
 }
 .role-badge.admin { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: var(--accent-ink); }
-.role-badge.moderator { background: rgba(201, 165, 126, 0.22); color: var(--brown); }
+.role-badge.moderator { background: rgba(166, 123, 91, 0.24); color: var(--gold); }
 .role-badge.listener { background: var(--surface-2); color: var(--text-secondary); }
 
 /* ---------- Progress ---------- */
@@ -262,10 +288,11 @@ body {
 }
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--brown));
+  background: linear-gradient(90deg, var(--accent), var(--gold));
   border-radius: var(--radius-pill);
   transition: width .1s linear;
   position: relative;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.5);
 }
 .progress-bar-fill::after {
   content: '';
@@ -287,20 +314,20 @@ body {
 .art-tile {
   position: relative;
   border-radius: var(--radius);
-  background: linear-gradient(140deg, var(--accent), var(--brown));
+  background: linear-gradient(140deg, var(--accent), var(--gold) 55%, var(--brown));
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--accent-ink);
   font-weight: 700;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .art-tile::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .35), transparent 60%);
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .4), transparent 62%);
 }
 
 /* ---------- Animations ---------- */
@@ -315,7 +342,7 @@ body {
 .visualizer-bar {
   width: 3px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--accent), var(--brown));
+  background: linear-gradient(180deg, var(--accent), var(--gold));
   animation: visualize .7s ease-in-out infinite alternate;
 }
 .visualizer-bar:nth-child(1) { animation-delay: 0s; height: 50%; }
