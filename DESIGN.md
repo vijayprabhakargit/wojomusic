@@ -230,7 +230,7 @@ Warm, minimal, tinted. Shared across web and Android so both clients match.
 
 **Logo:** a cute cat with headphones — `client/public/favicon.svg` + `logo.svg` (web) and `ic_cat_headphones.xml` / `ic_launcher_foreground.xml` (Android), used in the landing + room headers and the app icon.
 
-**Aero player:** solid dark neutral app background; the player is a frosted-glass card — translucent fill, thin white border (12–18% opacity), 20–30px blur, ~22px radius, top sheen. Controls are mostly monochrome; only the play button uses the subtle accent; album artwork stays opaque/sharp (no transparency). Web `.aero` surface; Android `PlayerBar` mirrors it.
+**Aero player:** the app sits on a **now-playing backdrop** — the current song's album art, blurred + darkened (`body::after`) — so the frosted panels have real colour to blur. When a song has no artwork it falls back to a **per-palette default wallpaper** (a rich mesh gradient, one per theme). The player is a frosted-glass card — translucent fill, thin white border (12–18% opacity), 20–30px blur, ~22px radius, top sheen. Controls are mostly monochrome; only the play button uses the subtle accent; album artwork stays opaque/sharp. Web `.aero` surface; Android `PlayerBar` mirrors it, over an ambient gradient backdrop in `RoomScreen`.
 
 **Principles** (inspired by modern music apps such as Echo Music — principles only, no code copied):
 - Translucent, blurred surfaces (glassmorphism) with subtle 1px borders.

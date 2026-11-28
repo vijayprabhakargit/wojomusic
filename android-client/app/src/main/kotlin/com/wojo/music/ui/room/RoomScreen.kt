@@ -9,6 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -56,7 +60,7 @@ fun RoomScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(WojoColors.DarkBackground)
+            .ambientBackdrop()
             .padding(12.dp)
     ) {
         // ── Top Bar ──
@@ -64,7 +68,7 @@ fun RoomScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .background(WojoColors.DarkSurface)
+                .background(WojoColors.DarkSurface.copy(alpha = 0.55f))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -258,4 +262,24 @@ private fun BadgeButton(
             }
         }
     }
+}
+
+/** Ambient colour backdrop so the translucent (Aero) panels have colour to blur. */
+private fun Modifier.ambientBackdrop(): Modifier = drawBehind {
+    drawRect(WojoColors.DarkBackground)
+    val w = size.width
+    val h = size.height
+    fun blob(color: Color, cx: Float, cy: Float, r: Float) {
+        val center = Offset(w * cx, h * cy)
+        val radius = w * r
+        drawCircle(
+            brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = radius),
+            radius = radius,
+            center = center
+        )
+    }
+    blob(WojoColors.Brown.copy(alpha = 0.55f), 0.18f, 0.12f, 0.75f)
+    blob(WojoColors.Accent.copy(alpha = 0.40f), 0.85f, 0.14f, 0.65f)
+    blob(WojoColors.Burgundy.copy(alpha = 0.35f), 0.20f, 0.90f, 0.70f)
+    blob(WojoColors.Gold.copy(alpha = 0.22f), 0.82f, 0.86f, 0.60f)
 }

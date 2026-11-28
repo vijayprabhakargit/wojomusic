@@ -7,6 +7,7 @@ import Chat from '../components/Chat';
 import Participants from '../components/Participants';
 import SearchPanel from '../components/SearchPanel';
 import { getLocalObjectUrl, hasLocalFile } from '../utils/localFiles';
+import { songArtwork } from '../utils/artwork';
 
 // Extract an 11-char video id from any common YouTube URL shape
 const extractYtId = (url) => {
@@ -69,6 +70,15 @@ export default function Room({ socket, onLeave }) {
 
     const { playerState, queue, participants, myInfo, roomId, isConnected } = socket;
   const currentSong = playerState?.currentSong;
+
+  // Aero backdrop: use the current song's album art as the blurred background;
+  // fall back to the palette's default wallpaper when a song has no artwork.
+  useEffect(() => {
+    const art = songArtwork(currentSong);
+    const root = document.documentElement;
+    if (art) root.style.setProperty('--wallpaper', art);
+    else root.style.removeProperty('--wallpaper');
+  }, [currentSong?.id, currentSong?.videoId]);
 
     // Active playback engine: 'yt' (IFrame API) or 'audio' (local/gdrive/legacy)
   // On mobile, prefer the <audio> element when the server has extracted a

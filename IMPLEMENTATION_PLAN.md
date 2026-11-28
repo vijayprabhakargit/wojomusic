@@ -691,6 +691,16 @@ Keep the palette swappable so more themes can be added later (web + Android).
 - [x] **24.4** Logo recoloured to the Mocha palette.
 - [x] **24.5** Verified: web `npm run build` + lint clean; Android
   `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+- [x] **24.6** Aero backdrop: the current song's album art becomes a blurred,
+  darkened background (`body::after`, driven by `--wallpaper` from `Room.jsx` /
+  `utils/artwork.js`), giving the glass real colour to blur. When a song has no
+  artwork it falls back to a **per-palette default wallpaper** (mesh gradient,
+  one per theme). Android gets an ambient gradient backdrop in `RoomScreen`.
+- [ ] **24.7** Follow-up: Android now-playing art backdrop (needs an image loader
+  — e.g. Coil — and `Modifier.blur`, API 31+); for now Android uses the ambient
+  gradient. Uploaded/GDrive/local songs have no artwork, so they use the
+  per-palette wallpaper (embedded ID3 art is a future enhancement).
+
 
 
 
