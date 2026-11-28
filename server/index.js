@@ -390,14 +390,34 @@ io.on('connection', (socket) => {
         return callback({ success: false, error: 'Could not extract a video ID from that URL' });
       }
 
-      // Fetch video info from YouTube. The InnerTube path may fail with a bot
-      // check on server IPs, so fall back to the public oEmbed endpoint
-      // (title only, never bot-checked) before giving up.
-      const fetchMeta = fileHandler.getYoutubeInfo(url.trim())
-        .then((info) => ({ title: info.title, duration: info.duration || 0 }))
-        .catch(() => fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`)
-          .then((r) => (r.ok ? r.json() : null))
-          .then((meta) => ({ title: (meta && meta.title) || `YouTube ${videoId}`, duration: 0 })));
+      // Fetch video info from YouTube. The InnerTube metadata walk can be slow
+      // or hang indefinitely on datacenter IPs (bot checks / BotGuard), which
+      // left the client stuck on "Fetching info...". So:
+      //   - race InnerTube against a hard timeout,
+      //   - run the public oEmbed endpoint (title only, never bot-checked) in
+      //     parallel as a fallback,
+      //   - and ALWAYS resolve, so the ack is guaranteed to fire.
+      const YT_INFO_TIMEOUT_MS = 7000;
+      const withTimeout = (promise, ms, label) => Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), ms)),
+      ]);
+
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
+      const oembedInfo = withTimeout(fetch(oembedUrl).then((r) => (r.ok ? r.json() : null)), 6000, 'oEmbed')
+        .then((meta) => (meta && meta.title ? { title: meta.title, duration: 0 } : null))
+        .catch(() => null);
+
+      const fetchMeta = (async () => {
+        const inner = await withTimeout(
+          fileHandler.getYoutubeInfo(url.trim())
+            .then((info) => ({ title: info.title, duration: info.duration || 0 })),
+          YT_INFO_TIMEOUT_MS,
+          'YouTube info',
+        ).catch(() => null);
+        if (inner && inner.title) return inner;
+        return (await oembedInfo) || { title: `YouTube ${videoId}`, duration: 0 };
+      })();
 
       fetchMeta
         .then((info) => {

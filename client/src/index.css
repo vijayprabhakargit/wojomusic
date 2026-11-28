@@ -22,9 +22,9 @@
   --radius-pill: 999px;
 
   /* ---- glass (the signature Aero surface) ---- */
-  --glass-blur: 36px;
-  --glass-bg: rgba(26, 26, 36, 0.62);
-  --glass-bg-2: rgba(46, 47, 60, 0.52);
+  --glass-blur: 40px;
+  --glass-bg: rgba(26, 26, 36, 0.45);
+  --glass-bg-2: rgba(46, 47, 60, 0.38);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-highlight: rgba(255, 255, 255, 0.12);
   --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.34);
@@ -99,8 +99,8 @@
 /* Aurora — teal & magenta ribbons over a starry range */
 :root[data-theme="aurora"] {
   --bg: #08131a; --bg-2: #0c1c24; --bg-3: #14303a;
-  --glass-bg: rgba(16, 34, 40, 0.60);
-  --glass-bg-2: rgba(24, 46, 54, 0.50);
+  --glass-bg: rgba(16, 34, 40, 0.45);
+  --glass-bg-2: rgba(24, 46, 54, 0.38);
   --glass-border: rgba(190, 240, 236, 0.16);
   --text-primary: #ECF7F6; --text-secondary: #9EC3C2; --text-muted: #6C8C8C;
   --accent: #7FD3CE; --accent-rgb: 127, 211, 206; --accent-strong: #A5E7E2; --accent-hover: #A5E7E2; --accent-ink: #06201F;
@@ -113,8 +113,8 @@
 /* Ember — warm golden-hour bokeh */
 :root[data-theme="ember"] {
   --bg: #17100a; --bg-2: #201509; --bg-3: #33220f;
-  --glass-bg: rgba(40, 28, 16, 0.60);
-  --glass-bg-2: rgba(58, 40, 22, 0.50);
+  --glass-bg: rgba(40, 28, 16, 0.45);
+  --glass-bg-2: rgba(58, 40, 22, 0.38);
   --glass-border: rgba(255, 226, 190, 0.16);
   --text-primary: #F8F1E6; --text-secondary: #C9B49A; --text-muted: #93806A;
   --accent: #E6A85C; --accent-rgb: 230, 168, 92; --accent-strong: #F2C289; --accent-hover: #F2C289; --accent-ink: #241505;
@@ -126,8 +126,8 @@
 /* Mocha — warm cocoa, tan & cream */
 :root[data-theme="mocha"] {
   --bg: #17120d; --bg-2: #211a12; --bg-3: #332719;
-  --glass-bg: rgba(40, 31, 22, 0.62);
-  --glass-bg-2: rgba(56, 44, 32, 0.52);
+  --glass-bg: rgba(40, 31, 22, 0.46);
+  --glass-bg-2: rgba(56, 44, 32, 0.40);
   --glass-border: rgba(255, 226, 190, 0.18);
   --text-primary: #F8F1E7; --text-secondary: #C9BBA8; --text-muted: #93836F;
   --accent: #E0B584; --accent-rgb: 224, 181, 132; --accent-strong: #F0CFA6; --accent-hover: #F0CFA6; --accent-ink: #241505;
@@ -140,8 +140,8 @@
 /* Ocean — deep water under moonlight */
 :root[data-theme="tide"] {
   --bg: #050c16; --bg-2: #08121f; --bg-3: #102234;
-  --glass-bg: rgba(14, 26, 42, 0.60);
-  --glass-bg-2: rgba(22, 38, 58, 0.50);
+  --glass-bg: rgba(14, 26, 42, 0.45);
+  --glass-bg-2: rgba(22, 38, 58, 0.38);
   --glass-border: rgba(200, 224, 255, 0.16);
   --text-primary: #EDF3FB; --text-secondary: #A5B6CC; --text-muted: #71839A;
   --accent: #8FD3E8; --accent-rgb: 143, 211, 232; --accent-strong: #B5E6F5; --accent-hover: #B5E6F5; --accent-ink: #062130;
@@ -153,8 +153,8 @@
 /* Sunset — coral, orange & amber dusk */
 :root[data-theme="sunset"] {
   --bg: #1a0f0a; --bg-2: #24140c; --bg-3: #38200f;
-  --glass-bg: rgba(46, 26, 16, 0.60);
-  --glass-bg-2: rgba(64, 38, 24, 0.50);
+  --glass-bg: rgba(46, 26, 16, 0.45);
+  --glass-bg-2: rgba(64, 38, 24, 0.38);
   --glass-border: rgba(255, 214, 180, 0.18);
   --text-primary: #FBF0E6; --text-secondary: #D6B49C; --text-muted: #9C8069;
   --accent: #F0915E; --accent-rgb: 240, 145, 94; --accent-strong: #F7B486; --accent-hover: #F7B486; --accent-ink: #2A1108;
@@ -167,8 +167,8 @@
 /* Purple — dreamy violet & magenta */
 :root[data-theme="dusk"] {
   --bg: #150f24; --bg-2: #1d1531; --bg-3: #2c2145;
-  --glass-bg: rgba(38, 28, 58, 0.60);
-  --glass-bg-2: rgba(56, 42, 82, 0.50);
+  --glass-bg: rgba(38, 28, 58, 0.45);
+  --glass-bg-2: rgba(56, 42, 82, 0.38);
   --glass-border: rgba(240, 214, 255, 0.16);
   --text-primary: #F6F1FB; --text-secondary: #C0B2D2; --text-muted: #8A7BA0;
   --accent: #C9A6F0; --accent-rgb: 201, 166, 240; --accent-strong: #DDC0FA; --accent-hover: #DDC0FA; --accent-ink: #1B0F30;
@@ -180,8 +180,8 @@
 /* Forest — misty pine woods */
 :root[data-theme="sage"] {
   --bg: #0d1310; --bg-2: #121a15; --bg-3: #1e2a21;
-  --glass-bg: rgba(22, 32, 26, 0.60);
-  --glass-bg-2: rgba(34, 48, 39, 0.50);
+  --glass-bg: rgba(22, 32, 26, 0.45);
+  --glass-bg-2: rgba(34, 48, 39, 0.38);
   --glass-border: rgba(214, 240, 220, 0.16);
   --text-primary: #EFF4EF; --text-secondary: #B0C1B4; --text-muted: #7C8D80;
   --accent: #9EC77F; --accent-rgb: 158, 199, 127; --accent-strong: #BEDCA6; --accent-hover: #BEDCA6; --accent-ink: #12220A;
@@ -193,8 +193,8 @@
 /* Noir — monochrome with gold */
 :root[data-theme="noir"] {
   --bg: #0e0e10; --bg-2: #151518; --bg-3: #222227;
-  --glass-bg: rgba(26, 26, 30, 0.62);
-  --glass-bg-2: rgba(42, 42, 48, 0.50);
+  --glass-bg: rgba(26, 26, 30, 0.46);
+  --glass-bg-2: rgba(42, 42, 48, 0.38);
   --glass-border: rgba(255, 255, 255, 0.14);
   --text-primary: #F4F3F1; --text-secondary: #ADAAA4; --text-muted: #787670;
   --accent: #D9B26A; --accent-rgb: 217, 178, 106; --accent-strong: #EFD096; --accent-hover: #EFD096; --accent-ink: #1C1608;
@@ -206,8 +206,8 @@
 /* Champagne — light, warm & elegant */
 :root[data-theme="champagne"] {
   --bg: #F3ECE0; --bg-2: #FFFFFF; --bg-3: #E8DECE;
-  --glass-bg: rgba(255, 255, 255, 0.68);
-  --glass-bg-2: rgba(255, 255, 255, 0.55);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-2: rgba(255, 255, 255, 0.45);
   --glass-border: rgba(60, 45, 35, 0.14);
   --glass-highlight: rgba(255, 255, 255, 0.85);
   --glass-shadow: 0 12px 36px rgba(60, 45, 35, 0.16);
@@ -261,11 +261,16 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   filter: var(--wallpaper-filter, blur(4px));
-  transform: scale(1.08);
+  /* Barely-there overscan just to hide blur edge artifacts — keeps the
+     landscape framing instead of looking zoomed in. */
+  transform: scale(1.03);
   will-change: opacity;
 }
 .wallpaper-layer.fade { animation: wallpaperFade 800ms ease both; }
 @keyframes wallpaperFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Album art blended over the theme landscape (not a hard replacement). */
+.wallpaper-art { opacity: 0.6; }
 
 .wallpaper-overlay {
   position: absolute;
@@ -309,7 +314,7 @@ body {
   inset: 0;
   border-radius: inherit;
   background-image: var(--glass-noise);
-  opacity: 0.5;
+  opacity: 0.4;
   pointer-events: none;
   z-index: -1;
 }

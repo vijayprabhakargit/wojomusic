@@ -212,7 +212,11 @@ export default function SourceSelector({ socket, onClose, queue }) {
       left: 0,
       right: 0,
       bottom: 0,
-      backgroundColor: 'rgba(0,0,0,0.8)',
+      // Translucent blurred scrim: the artwork/landscape stays visible through
+      // the pane instead of being hidden behind an opaque black.
+      backgroundColor: 'rgba(8, 9, 15, 0.32)',
+      backdropFilter: 'blur(8px)',
+      WebkitBackdropFilter: 'blur(8px)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
