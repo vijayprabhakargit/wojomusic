@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 const sourceLabel = (song) => {
   if (!song) return null;
@@ -8,6 +8,21 @@ const sourceLabel = (song) => {
     case 'local-device': return song.held ? 'Local · waiting' : 'Local · ready';
     default: return 'Upload';
   }
+};
+
+/** Accept "1:30", "90" or "1.5" and return seconds (or null). */
+const parseTimeInput = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (raw.includes(':')) {
+    const [m, s] = raw.split(':');
+    const mins = Number(m);
+    const secs = Number(s);
+    if (!Number.isFinite(mins) || !Number.isFinite(secs)) return null;
+    return mins * 60 + secs;
+  }
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
 };
 
 /* ---- minimalist outline icons ---- */
@@ -71,6 +86,7 @@ const I = {
       <path d="M16 10.5 21 8v8l-5-2.5z" />
     </>
   ),
+  sleep: <path d="M20.5 14.8A8.6 8.6 0 0 1 9.2 3.5a8.6 8.6 0 1 0 11.3 11.3z" />,
 };
 
 function Icon({ name, size = 20, active = false }) {
@@ -121,11 +137,49 @@ export default function WalkmanPlayer({
   queueOpen = false,
   onToggleQueue,
   queueCount = 0,
+  sleep = null,
+  onSetSleep,
+  onCancelSleep,
 }) {
   const initial = (currentSong?.title || '♪').trim().charAt(0).toUpperCase() || '♪';
   const artist = currentSong?.artist || currentSong?.channelTitle || currentSong?.uploader || '';
   const artSize = compact ? 104 : 160;
   const volPct = Math.round(Math.max(0, Math.min(1, volume)) * 100);
+
+  // ── Sleep timer / stop-at ──
+  const [sleepOpen, setSleepOpen] = useState(false);
+  const [atInput, setAtInput] = useState('');
+  const [sleepError, setSleepError] = useState('');
+  const [, setTick] = useState(0);
+
+  // Tick once a second while a timer is armed so the countdown stays live.
+  useEffect(() => {
+    if (!sleep) return undefined;
+    const t = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [sleep]);
+
+  const sleepRemaining = sleep && sleep.stopAt ? Math.max(0, (sleep.stopAt - Date.now()) / 1000) : 0;
+
+  const applySleep = async (payload) => {
+    setSleepError('');
+    const res = await onSetSleep?.(payload);
+    if (res && res.success === false) {
+      setSleepError(res.error || 'Could not set the timer');
+      return;
+    }
+    setSleepOpen(false);
+    setAtInput('');
+  };
+
+  const submitSleepAt = () => {
+    const secs = parseTimeInput(atInput);
+    if (secs == null || secs <= 0) {
+      setSleepError('Enter a time like 1:30 or 90');
+      return;
+    }
+    applySleep({ mode: 'position', position: secs });
+  };
 
   return (
     <div className="aero player-panel player-in">
@@ -312,6 +366,18 @@ export default function WalkmanPlayer({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
+              className={`icon-btn ghost${sleep ? ' active' : ''}`}
+              onClick={() => { setSleepOpen((o) => !o); setSleepError(''); }}
+              disabled={!canControl || !onSetSleep}
+              style={{ width: '42px', height: '42px' }}
+              title={sleep ? 'Sleep timer active' : 'Sleep timer / stop at a time'}
+              aria-pressed={!!sleep}
+            >
+              <Icon name="sleep" size={19} />
+            </button>
+
+            <button
+              type="button"
               className={`icon-btn ghost${queueOpen ? ' active' : ''}`}
               onClick={onToggleQueue}
               disabled={!onToggleQueue}
@@ -350,6 +416,63 @@ export default function WalkmanPlayer({
           </div>
         </div>
 
+        {/* Sleep timer / stop-at panel (host only) */}
+        {sleepOpen && canControl && (
+          <div className="sleep-panel">
+            <div className="sleep-head">
+              <span>Stop playback</span>
+              {sleep && (
+                <span className="sleep-count">
+                  {sleep.mode === 'position' ? 'at song time ' : 'in '}
+                  {formatTime(sleepRemaining)}
+                </span>
+              )}
+            </div>
+
+            <div className="sleep-chips">
+              {[5, 15, 30, 60].map((m) => (
+                <button key={m} type="button" onClick={() => applySleep({ mode: 'duration', minutes: m })}>
+                  {m} min
+                </button>
+              ))}
+            </div>
+
+            <div className="sleep-row">
+              <span>At</span>
+              <input
+                className="walkman-input"
+                placeholder="mm:ss"
+                value={atInput}
+                onChange={(e) => setAtInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') submitSleepAt(); }}
+                style={{ flex: 1, padding: '8px 10px', fontSize: '13px' }}
+              />
+              <button
+                type="button"
+                className="btn"
+                onClick={submitSleepAt}
+                disabled={!currentSong}
+                style={{ padding: '8px 14px', fontSize: '13px' }}
+              >
+                Set
+              </button>
+            </div>
+
+            {sleep && (
+              <button
+                type="button"
+                className="btn danger"
+                onClick={async () => { await onCancelSleep?.(); setSleepOpen(false); }}
+                style={{ padding: '8px 14px', fontSize: '13px' }}
+              >
+                Cancel timer
+              </button>
+            )}
+
+            {sleepError && <div className="sleep-error">{sleepError}</div>}
+          </div>
+        )}
+
         {/* Status */}
         <div className="player-status">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -357,6 +480,11 @@ export default function WalkmanPlayer({
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
               {isPlaying ? 'Playing' : currentSong ? 'Paused' : 'Ready'}
             </span>
+            {sleep && (
+              <span className="chip sleep-active" title={sleep.setBy ? `Sleep timer set by ${sleep.setBy}` : 'Sleep timer'}>
+                ⏾ {sleep.mode === 'position' ? 'stops at' : 'stops in'} {formatTime(sleepRemaining)}
+              </span>
+            )}
           </div>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '.4px' }}>
             Synced for everyone

@@ -19,6 +19,8 @@ class RoomManager {
         currentIndex: -1,
         isPlaying: false,
         position: 0,
+        // Sleep timer / "stop at" — { stopAt: epochMs, mode: 'duration'|'position', setBy } or null
+        sleep: null,
         lastUpdated: Date.now()
       },
       createdAt: Date.now()

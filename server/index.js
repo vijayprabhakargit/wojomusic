@@ -45,6 +45,10 @@ app.use('/uploads', express.static(uploadsDir));
 const roomManager = new RoomManager();
 const fileHandler = new FileHandler(uploadsDir, MAX_UPLOAD_BYTES);
 
+// Sleep-timer / "stop at" timeouts, one per room. Enforced server-side so every
+// listener stops at the same instant.
+const roomSleepTimers = new Map();
+
 // ---- Streaming file upload ----
 // Files are streamed straight to disk by multer (never buffered in memory), so
 // uploading no longer competes with the 512MB Render instance's heap and no
@@ -323,6 +327,7 @@ io.on('connection', (socket) => {
 
       // If room is empty, cleanup
       if (roomManager.getRoom(roomId) && roomManager.getParticipants(roomId).length === 0) {
+        clearSleep(roomId, false);
         roomManager.deleteRoom(roomId);
         fileHandler.cleanupRoomFiles(roomId);
         console.log(`[~] Room ${roomId} deleted (empty)`);
@@ -598,6 +603,73 @@ io.on('connection', (socket) => {
     io.to(roomId).emit('player:state', roomManager.getPlayerState(roomId));
   });
 
+  // Sleep timer / "stop at": the host picks either a duration (sleep in N
+  // minutes) or a position inside the current song. Both resolve to one absolute
+  // stopAt time, which the server enforces so every listener stops together.
+  socket.on('player:sleep', ({ roomId, mode, minutes, position }, callback) => {
+    const participant = roomManager.getParticipantBySocketId(socket.id);
+    if (!participant || participant.role === 'listener') {
+      return callback && callback({ success: false, error: 'Only the host can set a sleep timer' });
+    }
+
+    const room = roomManager.getRoom(roomId);
+    if (!room) return callback && callback({ success: false, error: 'Room not found' });
+
+    let stopAt = 0;
+
+    if (mode === 'duration') {
+      const mins = Number(minutes);
+      if (!Number.isFinite(mins) || mins <= 0 || mins > 600) {
+        return callback && callback({ success: false, error: 'Pick between 1 and 600 minutes' });
+      }
+      stopAt = Date.now() + mins * 60 * 1000;
+    } else if (mode === 'position') {
+      const state = room.playerState;
+      if (!state.currentSong) {
+        return callback && callback({ success: false, error: 'Nothing is playing' });
+      }
+      const target = Number(position);
+      const duration = Number(state.currentSong.duration) || 0;
+      if (!Number.isFinite(target) || target <= 0) {
+        return callback && callback({ success: false, error: 'Enter a time like 1:30' });
+      }
+      if (duration > 0 && target >= duration - 1) {
+        return callback && callback({ success: false, error: 'That is past the end of this song' });
+      }
+      // Convert the song position into an absolute wall-clock stop time.
+      const live = state.position + (state.isPlaying ? (Date.now() - state.lastUpdated) / 1000 : 0);
+      const deltaSec = target - live;
+      if (deltaSec <= 1) {
+        return callback && callback({ success: false, error: 'That time has already passed' });
+      }
+      stopAt = Date.now() + deltaSec * 1000;
+    } else {
+      return callback && callback({ success: false, error: 'Unknown sleep mode' });
+    }
+
+    const sleep = { stopAt, mode, setBy: participant.name };
+    roomManager.setPlayerState(roomId, { sleep });
+    io.to(roomId).emit('player:state', roomManager.getPlayerState(roomId));
+    scheduleSleep(roomId);
+
+    const mins = Math.max(1, Math.round((stopAt - Date.now()) / 60000));
+    io.to(roomId).emit('chat:system',
+      mode === 'position'
+        ? `${participant.name} set playback to stop inside this song`
+        : `${participant.name} set a ${mins} min sleep timer`);
+    if (callback) callback({ success: true, sleep });
+  });
+
+  socket.on('player:sleepCancel', ({ roomId }, callback) => {
+    const participant = roomManager.getParticipantBySocketId(socket.id);
+    if (!participant || participant.role === 'listener') {
+      return callback && callback({ success: false, error: 'Only the host can change the sleep timer' });
+    }
+    clearSleep(roomId, true);
+    io.to(roomId).emit('chat:system', `${participant.name} cleared the sleep timer`);
+    if (callback) callback({ success: true });
+  });
+
   socket.on('player:next', ({ roomId }) => {
     const participant = roomManager.getParticipantBySocketId(socket.id);
     if (!participant || participant.role === 'listener') return;
@@ -705,6 +777,53 @@ io.on('connection', (socket) => {
 
   // ---- HELPERS ----
 
+  /**
+   * Cancel a room's sleep timer and clear it from the shared player state.
+   * `broadcast` re-emits the state (pass false when the caller is about to emit).
+   */
+  function clearSleep(roomId, broadcast) {
+    const timer = roomSleepTimers.get(roomId);
+    if (timer) {
+      clearTimeout(timer);
+      roomSleepTimers.delete(roomId);
+    }
+    const room = roomManager.getRoom(roomId);
+    if (room && room.playerState.sleep) {
+      roomManager.setPlayerState(roomId, { sleep: null });
+      if (broadcast) io.to(roomId).emit('player:state', roomManager.getPlayerState(roomId));
+    }
+  }
+
+  /** (Re)arm the server-side timeout that stops playback at playerState.sleep.stopAt. */
+  function scheduleSleep(roomId) {
+    const timer = roomSleepTimers.get(roomId);
+    if (timer) {
+      clearTimeout(timer);
+      roomSleepTimers.delete(roomId);
+    }
+
+    const room = roomManager.getRoom(roomId);
+    const sleep = room && room.playerState.sleep;
+    if (!room || !sleep || !sleep.stopAt) return;
+
+    const delay = Math.max(0, sleep.stopAt - Date.now());
+    const handle = setTimeout(() => {
+      roomSleepTimers.delete(roomId);
+      const current = roomManager.getRoom(roomId);
+      if (!current || !current.playerState.sleep) return;
+      // Stop exactly where the timer fired, for everyone.
+      roomManager.setPlayerState(roomId, {
+        isPlaying: false,
+        position: current.playerState.position,
+        lastUpdated: Date.now(),
+        sleep: null
+      });
+      io.to(roomId).emit('player:state', roomManager.getPlayerState(roomId));
+      io.to(roomId).emit('chat:system', 'Sleep timer finished — playback stopped');
+    }, delay);
+    roomSleepTimers.set(roomId, handle);
+  }
+
   function playNext(roomId) {
     const room = roomManager.getRoom(roomId);
     if (!room) return;
@@ -737,6 +856,11 @@ io.on('connection', (socket) => {
 
         // Check if file is cached, if not, download it
     const processSong = (asReadyBoolean = false) => {
+      // A "stop at mm:ss" timer belongs to the song it was set on, so drop it when
+      // the track changes. A plain duration timer keeps running.
+      if (room.playerState.sleep && room.playerState.sleep.mode === 'position') {
+        clearSleep(roomId, false);
+      }
       roomManager.setPlayerState(roomId, {
         currentSong: song,
         currentIndex: index,

@@ -762,6 +762,79 @@ Sunset, Purple, Forest, Noir, Champagne (light).
   is clear rather than frosted), and a vector renderer would let Android reuse the
   web SVG scenes verbatim instead of the re-drawn native ones.
 
+## Section 27 - Roadmap: mobile UI/UX improvements (mobile browser + Android app)
+
+Planned, NOT implemented. Covers the web client at phone viewports and the native
+Android client, so the two feel like the same product.
+
+- [ ] **27.1** Mobile browser layout: single column with the player as a docked
+  bottom bar; queue / search / chat / people open as full-height sheets rather
+  than the desktop split; the theme popover anchored so it fits a narrow screen;
+  honour safe-area insets (notch / home indicator).
+- [ ] **27.2** Touch ergonomics: minimum 44dp tap targets, thumb-reachable
+  transport, no hover-only affordances, no accidental seek while scrolling, and
+  a scrollable panel area that never traps the page.
+- [ ] **27.3** Android UX: bottom-sheet player, swipe between queue / chat /
+  people, correct back-gesture behaviour (close sheet before leaving the room),
+  haptics on transport actions, and richer media-notification + lock-screen
+  controls (artwork, next/prev).
+- [ ] **27.4** Shared visual polish: one spacing/typography scale, consistent
+  motion timings, real empty and loading states, and friendlier error copy.
+- [ ] **27.5** Wide screens: verify the two-pane layout returns on tablets and
+  landscape on both clients, and that the expanded player never covers content.
+- [ ] **27.6** Accessibility + performance: contrast audit of text over glass,
+  dynamic-type support, content descriptions on icon buttons, and keeping the
+  blurred glass cheap on low-end devices (cache the scene, drop the blur radius
+  when needed).
+
+## Section 28 - Roadmap: play your own local file without waiting for a peer
+
+Planned, NOT implemented. Today a Local Play item is keyed by a content
+fingerprint and stays **held** until two distinct participants provide the same
+file (`server/rooms.js`: `item.held = item.providerCount < 2`), because each peer
+plays their own copy in sync. So if you pick a local file and nobody else has it,
+you cannot hear your own track at all.
+
+- [ ] **28.1** Let the provider listen immediately: when you provide a local file,
+  start playing it on your device straight away instead of sitting on "held".
+- [ ] **28.2** Pick the room contract: (a) **private solo listen** that never
+  touches the shared `playerState`; (b) **play now, sync later** — hand over to
+  the synced player at the same position the moment a second provider matches; or
+  (c) relax the two-provider rule to one while you are the only participant.
+- [ ] **28.3** UI: a clear "Play on this device" action and a
+  "Waiting for a match — playing locally" state on the queue row, plus an
+  obvious indicator that other listeners cannot hear it.
+- [ ] **28.4** Single engine: solo local playback must cleanly pause / hand over
+  the synced engine (never two audio sources at once) and must not desync the
+  room when it ends.
+- [ ] **28.5** Keep the fingerprint match so a peer who joins later can still
+  upgrade solo playback to a synced queue item, and define what happens when you
+  leave the room mid-solo.
+- [ ] **28.6** Show a "solo" badge on the player card while in private playback.
+
+## Section 29 - Sleep timer / stop-at (web DONE; Android planned)
+
+A host-only timer that stops playback for the whole room: either after N minutes
+("sleep in 30 min") or at a chosen point inside the current song ("stop at 1:30").
+
+- [x] **29.1** Server: `player:sleep` / `player:sleepCancel` (host only — admin or
+  moderator). Both modes resolve to a single absolute `stopAt`, stored on
+  `playerState.sleep` and enforced by a server-side timeout, so every listener
+  stops at the same instant. Broadcasts the new state plus a system chat line.
+  A `position` timer is dropped when the track changes; a `duration` timer keeps
+  running. Timers are cleared when the room empties.
+- [x] **29.2** Web UI: a moon button in the player card opens an inline panel with
+  5 / 15 / 30 / 60 min presets, a `mm:ss` ("stop at") field and Cancel, and a live
+  countdown chip in the status row while the timer is armed.
+- [x] **29.3** Verified end-to-end against a local server: the position timer stops
+  playback by itself (target 3s → stopped at ~2.6s of playback), out-of-range
+  input is rejected, cancel clears the timer, and listeners are refused.
+- [ ] **29.4** Android: moon button + presets + countdown in `PlayerBar`, and a
+  `sleep` field on the `PlayerState` model.
+- [ ] **29.5** Follow-up: add a "stop after this song" preset, and note timers are
+  in-memory only (a server restart drops an armed timer).
+
+
 
 
 

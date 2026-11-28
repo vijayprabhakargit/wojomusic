@@ -237,8 +237,24 @@ export function useSocket(roomId = null) {
       });
     }, [roomIdState]);
 
+    // Sleep timer / stop-at (host only). Resolves with the server ack so the UI
+    // can surface validation errors.
+    const setSleep = useCallback((payload) => {
+      return new Promise((resolve) => {
+        socketRef.current.emit('player:sleep', { roomId: roomIdState, ...payload }, resolve);
+      });
+    }, [roomIdState]);
+
+    const cancelSleep = useCallback(() => {
+      return new Promise((resolve) => {
+        socketRef.current.emit('player:sleepCancel', { roomId: roomIdState }, resolve);
+      });
+    }, [roomIdState]);
+
     return {
     isConnected,
+    setSleep,
+    cancelSleep,
     socket: socketRef.current,
     roomId: roomIdState,
     myInfo,

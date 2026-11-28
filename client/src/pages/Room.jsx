@@ -608,6 +608,9 @@ export default function Room({ socket, onLeave }) {
             queueOpen={isMobile ? false : !collapsed.queue}
             onToggleQueue={isMobile ? () => setShowMobileQueue(true) : () => toggleCollapsed('queue')}
             queueCount={queue?.length || 0}
+            sleep={playerState?.sleep || null}
+            onSetSleep={socket.setSleep}
+            onCancelSleep={socket.cancelSleep}
             videoSlot={isYtMode ? (
               <YtIframePlayer
                 ref={ytRef}
