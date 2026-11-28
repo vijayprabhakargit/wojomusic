@@ -6,3 +6,9 @@ local.properties
 *.apk
 *.zip
 *.7z
+
+# Release signing (never commit)
+keystore.properties
+keystore/
+*.jks
+*.keystore
