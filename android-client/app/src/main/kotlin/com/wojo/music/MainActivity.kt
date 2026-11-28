@@ -27,6 +27,7 @@ import com.wojo.music.protocol.ConnectionState
 import com.wojo.music.protocol.SessionStore
 import com.wojo.music.protocol.SocketClient
 import com.wojo.music.service.MusicService
+import com.wojo.music.theme.WojoThemes
 import com.wojo.music.ui.landing.LandingScreen
 import com.wojo.music.ui.room.RoomScreen
 import com.wojo.music.ui.room.RoomViewModel
@@ -64,8 +65,15 @@ class MainActivity : ComponentActivity() {
         // Restore a previous room so returning from the background keeps you in it.
         val saved = sessionStore.load()
 
+        // Restore the saved theme before the first frame so there is no flash.
+        WojoColors.select(sessionStore.loadTheme(WojoThemes.default.id))
+
         setContent {
             WojoTheme {
+                // Persist the theme whenever it changes (picker, etc.).
+                val themeId = WojoColors.themeId
+                LaunchedEffect(themeId) { sessionStore.saveTheme(themeId) }
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

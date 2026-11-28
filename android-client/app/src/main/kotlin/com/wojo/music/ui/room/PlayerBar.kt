@@ -2,6 +2,7 @@ package com.wojo.music.ui.room
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +33,13 @@ fun PlayerBar(
     onPause: () -> Unit,
     onNext: () -> Unit,
     onPrev: () -> Unit,
-    onSeek: (Float) -> Unit
+    onSeek: (Float) -> Unit,
+    volume: Float,
+    onVolumeChange: (Float) -> Unit,
+    shuffle: Boolean,
+    onToggleShuffle: () -> Unit,
+    repeatMode: String,
+    onCycleRepeat: () -> Unit
 ) {
     val hasSong = currentSong != null
     val maxDuration = if (duration > 0f) duration else 0f
@@ -50,8 +57,8 @@ fun PlayerBar(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        WojoColors.SurfaceVariant.copy(alpha = 0.72f),
-                        WojoColors.DarkSurface.copy(alpha = 0.84f)
+                        WojoColors.SurfaceVariant.copy(alpha = 0.42f),
+                        WojoColors.DarkSurface.copy(alpha = 0.55f)
                     )
                 )
             )
@@ -192,6 +199,55 @@ fun PlayerBar(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(formatTime(shownPosition), color = WojoColors.TextSecondary, fontSize = 10.sp)
                 Text(formatTime(duration), color = WojoColors.TextSecondary, fontSize = 10.sp)
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // ── Shuffle · repeat · volume (per-device preferences) ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "🔀",
+                    fontSize = 16.sp,
+                    color = if (shuffle) WojoColors.Accent else WojoColors.TextSecondary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = canControl) { onToggleShuffle() }
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    if (repeatMode == "one") "🔂" else "🔁",
+                    fontSize = 16.sp,
+                    color = if (repeatMode != "off") WojoColors.Accent else WojoColors.TextSecondary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = canControl) { onCycleRepeat() }
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    when {
+                        volume <= 0.01f -> "🔇"
+                        volume < 0.5f -> "🔉"
+                        else -> "🔊"
+                    },
+                    fontSize = 14.sp,
+                    color = WojoColors.TextSecondary
+                )
+                Slider(
+                    value = volume,
+                    onValueChange = onVolumeChange,
+                    valueRange = 0f..1f,
+                    modifier = Modifier.width(120.dp),
+                    colors = SliderDefaults.colors(
+                        thumbColor = WojoColors.Cream,
+                        activeTrackColor = WojoColors.Accent,
+                        inactiveTrackColor = WojoColors.SurfaceVariant
+                    )
+                )
             }
         }
     }

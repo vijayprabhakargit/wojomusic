@@ -1,7 +1,7 @@
 package com.wojo.music.ui.room
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -9,22 +9,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wojo.music.R
 import com.wojo.music.WojoColors
 import com.wojo.music.protocol.ConnectionState
 import com.wojo.music.ui.queue.QueueSheet
 import com.wojo.music.ui.search.SearchSheet
 import com.wojo.music.ui.sources.SourceSelectorSheet
+import com.wojo.music.ui.theme.CatLogo
+import com.wojo.music.ui.theme.ThemeButton
+import com.wojo.music.ui.theme.rememberSongArtwork
+import com.wojo.music.ui.theme.wojoBackdrop
 
 @Composable
 fun RoomScreen(
@@ -40,6 +38,9 @@ fun RoomScreen(
     val localPosition by viewModel.localPosition.collectAsState()
     val duration by viewModel.duration.collectAsState()
     val chatMessages by viewModel.socket.chatMessages.collectAsState()
+    val volume by viewModel.volume.collectAsState()
+    val shuffle by viewModel.shuffle.collectAsState()
+    val repeatMode by viewModel.repeatMode.collectAsState()
 
     val isConnected = connectionState == ConnectionState.CONNECTED
     val canControl = myInfo?.role == "admin" || myInfo?.role == "moderator"
@@ -60,26 +61,23 @@ fun RoomScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .ambientBackdrop()
+            .wojoBackdrop(rememberSongArtwork(currentSong))
             .padding(12.dp)
     ) {
         // ── Top Bar ──
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(WojoColors.DarkSurface.copy(alpha = 0.55f))
+                .clip(RoundedCornerShape(16.dp))
+                .background(WojoColors.DarkSurface)
+                .border(1.dp, WojoColors.Border, RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_cat_headphones),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    CatLogo(size = 26.dp)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         "Wojo Music",
@@ -121,6 +119,8 @@ fun RoomScreen(
                 ) {
                     Text("✕ Leave", fontSize = 12.sp)
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                ThemeButton()
             }
         }
 
@@ -139,7 +139,13 @@ fun RoomScreen(
             onPause = viewModel::pause,
             onNext = viewModel::nextTrack,
             onPrev = viewModel::prevTrack,
-            onSeek = viewModel::seek
+            onSeek = viewModel::seek,
+            volume = volume,
+            onVolumeChange = viewModel::setVolume,
+            shuffle = shuffle,
+            onToggleShuffle = viewModel::toggleShuffle,
+            repeatMode = repeatMode,
+            onCycleRepeat = viewModel::cycleRepeatMode
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -262,24 +268,4 @@ private fun BadgeButton(
             }
         }
     }
-}
-
-/** Ambient colour backdrop so the translucent (Aero) panels have colour to blur. */
-private fun Modifier.ambientBackdrop(): Modifier = drawBehind {
-    drawRect(WojoColors.DarkBackground)
-    val w = size.width
-    val h = size.height
-    fun blob(color: Color, cx: Float, cy: Float, r: Float) {
-        val center = Offset(w * cx, h * cy)
-        val radius = w * r
-        drawCircle(
-            brush = Brush.radialGradient(listOf(color, Color.Transparent), center = center, radius = radius),
-            radius = radius,
-            center = center
-        )
-    }
-    blob(WojoColors.Brown.copy(alpha = 0.55f), 0.18f, 0.12f, 0.75f)
-    blob(WojoColors.Accent.copy(alpha = 0.40f), 0.85f, 0.14f, 0.65f)
-    blob(WojoColors.Burgundy.copy(alpha = 0.35f), 0.20f, 0.90f, 0.70f)
-    blob(WojoColors.Gold.copy(alpha = 0.22f), 0.82f, 0.86f, 0.60f)
 }

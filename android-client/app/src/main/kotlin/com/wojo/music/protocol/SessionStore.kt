@@ -50,4 +50,34 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
         // Only the room membership — keep the stable userId.
         prefs.edit().remove("roomId").remove("name").remove("role").apply()
     }
+
+    /** Persist the chosen theme id (independent of room membership). */
+    fun saveTheme(id: String) {
+        prefs.edit().putString("themeId", id).apply()
+    }
+
+    /** The saved theme id, or [defaultId] when the user hasn't picked one. */
+    fun loadTheme(defaultId: String): String =
+        prefs.getString("themeId", defaultId) ?: defaultId
+
+    // ── Player preferences (per-device, mirroring the web player) ──
+
+    fun saveVolume(v: Float) {
+        prefs.edit().putFloat("volume", v.coerceIn(0f, 1f)).apply()
+    }
+
+    fun loadVolume(): Float = prefs.getFloat("volume", 1f)
+
+    fun saveShuffle(on: Boolean) {
+        prefs.edit().putBoolean("shuffle", on).apply()
+    }
+
+    fun loadShuffle(): Boolean = prefs.getBoolean("shuffle", false)
+
+    /** Repeat mode: "off" | "all" | "one". */
+    fun saveRepeatMode(mode: String) {
+        prefs.edit().putString("repeatMode", mode).apply()
+    }
+
+    fun loadRepeatMode(): String = prefs.getString("repeatMode", "off") ?: "off"
 }

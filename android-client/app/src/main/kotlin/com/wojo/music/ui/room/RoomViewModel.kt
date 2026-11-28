@@ -32,6 +32,16 @@ class RoomViewModel @Inject constructor(
     private val _duration = MutableStateFlow(0f)
     val duration: StateFlow<Float> = _duration.asStateFlow()
 
+    // Per-device playback preferences (mirrors the web Aero player).
+    private val _volume = MutableStateFlow(sessionStore.loadVolume())
+    val volume: StateFlow<Float> = _volume.asStateFlow()
+
+    private val _shuffle = MutableStateFlow(sessionStore.loadShuffle())
+    val shuffle: StateFlow<Boolean> = _shuffle.asStateFlow()
+
+    private val _repeatMode = MutableStateFlow(sessionStore.loadRepeatMode())
+    val repeatMode: StateFlow<String> = _repeatMode.asStateFlow()
+
     // Song id currently loaded into ExoPlayer, so we reload only on change.
     private var loadedSongId: String? = null
 
@@ -44,13 +54,30 @@ class RoomViewModel @Inject constructor(
     init {
         syncManager.start(viewModelScope)
 
+        // Restore the saved output volume.
+        playerManager.setVolume(_volume.value)
+
         // Auto-advance the queue when a track finishes (controllers only;
-        // listeners just follow the server state).
+        // listeners just follow the server state). Honours the local shuffle /
+        // repeat preferences, exactly like the web player.
         playerManager.setOnEnded {
             val role = socket.myInfo.value?.role
             Log.d("RoomViewModel", "Track ended; role=$role")
-            if (role == "admin" || role == "moderator") {
-                socket.nextTrack()
+            if (role != "admin" && role != "moderator") return@setOnEnded
+
+            when {
+                _repeatMode.value == "one" -> {
+                    // Restart the current track for everyone.
+                    playerManager.seek(0f)
+                    socket.seek(0f)
+                    socket.play()
+                }
+                _shuffle.value && socket.queue.value.size > 1 -> {
+                    val current = socket.playerState.value?.currentIndex ?: -1
+                    val idx = socket.queue.value.indices.filter { it != current }.randomOrNull()
+                    if (idx != null) socket.playFromQueue(idx) else socket.nextTrack()
+                }
+                else -> socket.nextTrack()
             }
         }
 
@@ -133,6 +160,31 @@ class RoomViewModel @Inject constructor(
 
     fun playFromQueue(index: Int) {
         socket.playFromQueue(index)
+    }
+
+    // ── Volume / shuffle / repeat (per-device preferences) ──
+
+    fun setVolume(v: Float) {
+        val clamped = v.coerceIn(0f, 1f)
+        _volume.value = clamped
+        playerManager.setVolume(clamped)
+        sessionStore.saveVolume(clamped)
+    }
+
+    fun toggleShuffle() {
+        val next = !_shuffle.value
+        _shuffle.value = next
+        sessionStore.saveShuffle(next)
+    }
+
+    fun cycleRepeatMode() {
+        val next = when (_repeatMode.value) {
+            "off" -> "all"
+            "all" -> "one"
+            else -> "off"
+        }
+        _repeatMode.value = next
+        sessionStore.saveRepeatMode(next)
     }
 
     // ── Queue actions ──

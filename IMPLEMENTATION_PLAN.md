@@ -666,14 +666,13 @@ Keep the palette swappable so more themes can be added later (web + Android).
   (`getTheme`/`applyTheme`/`setTheme`/`initTheme`, persisted in localStorage) and
   `main.jsx` applies the saved theme on startup. Components never change — only
   tokens.
-- [ ] **23.2** Web: add a theme picker (landing + room) wired to `setTheme`.
-- [ ] **23.3** Android: make `WojoTheme` take a palette and persist the choice
-  (DataStore/SharedPreferences); add a picker. Mirror the token set in
-  `WojoColors`.
-- [ ] **23.4** Candidate palettes: Warm Mocha (default), Rose & Camel, Sage &
-  Brass, Champagne. Aero colour directions to explore: Midnight (subtle purple),
-  Champagne (warm light), Silver Blue (cool/airy).
-- [ ] **23.5** Note: theme is per-client (local preference), not synced across the
+- [x] **23.2** Web: theme picker (landing + room) wired to `setTheme` — done in
+  Section 26 (compact palette icon → popover).
+- [x] **23.3** Android: `WojoTheme` derives from a live palette, the choice is
+  persisted, and a picker exists — done in Section 26.
+- [x] **23.4** Candidate palettes: superseded by Section 26 (10 themes, Midnight
+  Aero default).
+- [x] **23.5** Note: theme is per-client (local preference), not synced across the
   room.
 
 ## Section 24 - Default theme -> Warm Mocha (Aero)
@@ -696,10 +695,66 @@ Keep the palette swappable so more themes can be added later (web + Android).
   `utils/artwork.js`), giving the glass real colour to blur. When a song has no
   artwork it falls back to a **per-palette default wallpaper** (mesh gradient,
   one per theme). Android gets an ambient gradient backdrop in `RoomScreen`.
-- [ ] **24.7** Follow-up: Android now-playing art backdrop (needs an image loader
-  — e.g. Coil — and `Modifier.blur`, API 31+); for now Android uses the ambient
-  gradient. Uploaded/GDrive/local songs have no artwork, so they use the
-  per-palette wallpaper (embedded ID3 art is a future enhancement).
+- [x] **24.7** Android now-playing art backdrop — done in Section 26 (a
+  dependency-free bitmap loader decodes the thumbnail tiny and draws it as a
+  blur; no Coil needed). Uploaded/GDrive/local songs still have no artwork, so
+  they use the per-palette wallpaper (embedded ID3 art is Section 25).
+
+## Section 25 - Roadmap: album art for uploaded / local songs (planned, NOT implemented)
+
+Today only YouTube songs have artwork (the 11-char video id gives us
+`i.ytimg.com/vi/<id>/hqdefault.jpg`). Uploaded files, Google Drive files and
+Local-Play files show no art, so the player falls back to the theme wallpaper.
+
+- [ ] **25.1** Extract embedded artwork from uploaded audio files (ID3 APIC for
+  MP3, `covr` atom for M4A, Vorbis comments for FLAC/OGG) server-side at upload
+  time and store it next to the file (e.g. `<id>.art.jpg`).
+- [ ] **25.2** Expose the art through the existing static path (e.g.
+  `/art/<songId>.jpg`) and set `song.thumbnail` / a new `song.artworkUrl` so the
+  web player, wallpaper picker and Android client pick it up automatically
+  (`client/src/utils/artwork.js` already prefers `song.thumbnail`).
+- [ ] **25.3** Fallback when a file has no embedded art: let the uploader attach
+  an image, or derive a deterministic gradient tile from the title so every
+  queue row has a stable visual identity.
+- [ ] **25.4** Android: load remote artwork (done — `rememberSongArtwork` in
+  `ui/theme/RemoteArt.kt`) once the server exposes the art URL.
+- [ ] **25.5** Cache/dedupe extracted art by content hash so re-uploads and
+  duplicated tracks share one image.
+
+## Section 26 - Midnight Aero themes + Aero UI (web done, Android done)
+
+Replaced the single Warm Mocha palette with a 10-theme system shared by both
+clients (same ids/labels/accents, so a theme looks identical on web and Android).
+Default: **Midnight Aero**. Themes: Midnight Aero, Mocha, Aurora, Ocean, Ember,
+Sunset, Purple, Forest, Noir, Champagne (light).
+
+- [x] **26.1** Web tokens: `:root[data-theme="..."]` blocks in
+  `client/src/index.css`; `utils/theme.js` registry (with the 3 accent dots);
+  `hooks/useTheme.js`; instant-apply `ThemePicker`; compact `ThemeMenu` popover
+  on the landing page and in the room top bar. Persisted in localStorage.
+- [x] **26.2** Web wallpapers: per-theme SVG landscapes
+  (`client/public/wallpapers/*.svg`), a three-layer backdrop (landscape · blurred
+  album art · atmosphere/vignette) with crossfade; the landscape is always present
+  in the room with the album art blended over it.
+- [x] **26.3** Web glass: ~40px backdrop blur with a ~0.45 tint and a fine grain
+  layer; translucent blurred modal scrims; theme-aware cat logo (dark tile ·
+  light fur · dark ink · gold accent).
+- [x] **26.4** Android tokens: `theme/WojoPalette.kt` (10 palettes, semi-transparent
+  panel glass), `WojoColors` backed by live snapshot state (every existing call
+  site unchanged), `WojoTheme` derived from it, `SessionStore` persistence applied
+  in `MainActivity` with no flash.
+- [x] **26.5** Android UI: `ThemePicker`/`ThemeDialog` + `ThemeButton` on the
+  landing page and room top bar; `CatLogo` drawn on a Canvas; `WojoBackdrop`
+  (wallpaper blobs + theme-tinted ridgelines + vignette + blurred album art via
+  `ui/theme/RemoteArt.kt`, no extra dependency).
+- [x] **26.6** Android player parity: per-device volume / shuffle / repeat in
+  `PlayerBar`, persisted; shuffle and repeat-one drive the controller's
+  end-of-track behaviour, matching the web player.
+- [x] **26.7** Verified: web `npm run build` + lint clean; Android
+  `:app:assembleDebug` BUILD SUCCESSFUL.
+- [ ] **26.8** Follow-up: use the exact web SVG scenes on Android (needs a vector
+  renderer) and finish the remaining player-control polish.
+
 
 
 

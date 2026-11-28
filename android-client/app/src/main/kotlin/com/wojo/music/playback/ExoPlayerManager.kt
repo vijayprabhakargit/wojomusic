@@ -257,6 +257,13 @@ class ExoPlayerManager @Inject constructor(
 
     fun isPlaying(): Boolean = player.isPlaying
 
+    /** Local output volume, 0f..1f (a per-device preference, like the web player). */
+    fun setVolume(v: Float) {
+        player.volume = v.coerceIn(0f, 1f)
+    }
+
+    fun getVolume(): Float = player.volume
+
     fun stop() {
         player.stop()
         player.clearMediaItems()
