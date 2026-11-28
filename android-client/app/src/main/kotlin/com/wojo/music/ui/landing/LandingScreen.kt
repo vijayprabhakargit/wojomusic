@@ -216,8 +216,8 @@ fun LandingScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = WojoColors.DarkSurface
+                shape = RoundedCornerShape(24.dp),
+                color = WojoColors.SurfaceVariant
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     // ── Connection status ──
@@ -242,19 +242,25 @@ fun LandingScreen(
                     }
 
                     // ── Tabs ──
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        TabButton(
-                            selected = tab == "create",
-                            label = "🎤 Create Room",
-                            modifier = Modifier.weight(1f),
-                            onClick = { tab = "create"; viewModel.clearError() }
-                        )
-                        TabButton(
-                            selected = tab == "join",
-                            label = "🎧 Join Room",
-                            modifier = Modifier.weight(1f),
-                            onClick = { tab = "join"; viewModel.clearError() }
-                        )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(50),
+                        color = WojoColors.DarkBackground.copy(alpha = 0.5f)
+                    ) {
+                        Row(modifier = Modifier.padding(5.dp)) {
+                            TabButton(
+                                selected = tab == "create",
+                                label = "🎤 Create",
+                                modifier = Modifier.weight(1f),
+                                onClick = { tab = "create"; viewModel.clearError() }
+                            )
+                            TabButton(
+                                selected = tab == "join",
+                                label = "🎧 Join",
+                                modifier = Modifier.weight(1f),
+                                onClick = { tab = "join"; viewModel.clearError() }
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -332,7 +338,7 @@ fun LandingScreen(
                         ) {
                             Text(
                                 if (loading) "Creating Room..." else "🎵 Create Music Room",
-                                color = WojoColors.DarkBackground,
+                                color = WojoColors.AccentInk,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -412,7 +418,7 @@ fun LandingScreen(
                         ) {
                             Text(
                                 if (loading) "Joining Room..." else "🎧 Join Room",
-                                color = WojoColors.DarkBackground,
+                                color = WojoColors.AccentInk,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -476,26 +482,19 @@ private fun TabButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+            .clip(RoundedCornerShape(50))
             .clickable { onClick() },
-        color = if (selected) WojoColors.Accent.copy(alpha = 0.12f) else Color.Transparent
+        shape = RoundedCornerShape(50),
+        color = if (selected) WojoColors.Accent else Color.Transparent
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                label,
-                color = if (selected) WojoColors.Accent else WojoColors.TextSecondary,
-                fontSize = 13.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(if (selected) WojoColors.Accent else WojoColors.TextSecondary.copy(alpha = 0.3f))
-            )
-        }
+        Text(
+            label,
+            color = if (selected) WojoColors.AccentInk else WojoColors.TextSecondary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp)
+        )
     }
 }
 
@@ -509,9 +508,9 @@ private fun RoleOption(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (selected) WojoColors.Accent.copy(alpha = 0.18f)
         else WojoColors.DarkBackground.copy(alpha = 0.4f),
         border = BorderStroke(

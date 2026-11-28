@@ -450,7 +450,7 @@ land on Render's ephemeral disk and every streamed byte counts against Render's
   unless relayed.
 - **Effort:** high. Treat as Phase 2.
 
-### 15.3 Pure local-source sync (both peers already have the file) — planned, cheap
+### 15.3 Pure local-source sync (both peers already have the file) — DONE (Section 20)
 
 - **Zero transfer:** each peer selects the same file locally; only playback state
   syncs. Requires a shared media key (e.g. a content hash) so peers match. This is
@@ -565,6 +565,81 @@ role.
   owner leaves → W promoted → owner returns and reclaims admin (W demoted to
   moderator). Web build + lint clean; Android `:app:compileDebugKotlin` BUILD
   SUCCESSFUL.
+
+## Section 20 - Local Play (4th source: each peer plays their own file)
+
+**Goal:** a source where nothing is uploaded. Each listener points at a file
+already on their own device; only playback state is synced. This is the
+"pure local-source sync" (Section 15.3) shipped ahead of P2P.
+
+**Flow (as specified):** A selects a local file → the item enters the queue in a
+**HOLD** state. When B selects the same file, the two are **fingerprint-matched**;
+if they match, the item is **released** and both peers play it simultaneously with
+the server syncing play/pause/seek/position. A mismatch (different file) stays
+held.
+
+- [x] **20.1** **Fingerprint** (identical on web + Android, byte-for-byte):
+  `sha256("wojo-local-v1|" + uint64be(size) + first≤1MB + last≤1MB)`, hex. Cheap
+  to compute (reads ~2MB) so it's practical for 500MB files.
+- [x] **20.2** **Server** (`rooms.js`): `provideLocalFile` creates/updates a queue
+  item keyed by `mediaKey` (so the same file is ONE item, never duplicated) and
+  tracks a `providers` map. `held = providerCount < 2`; released at ≥2 distinct
+  participants. `removeLocalProvider` re-holds items when a provider leaves and
+  removes items at zero providers (unless currently playing). Held items are
+  skipped by `playSong` (`server/index.js`).
+- [x] **20.3** **Protocol:** `local:provide { roomId, mediaKey, fileName, size,
+  duration, title }` → `{ success, queueItem, ready, providerCount }`. Item gains
+  `source:'local-device'`, `mediaKey`, `held`, `providers`, `providerCount`.
+- [x] **20.4** **Web:** `utils/fingerprint.js` + `utils/localFiles.js` (in-memory
+  file map with cached object URLs), `provideLocalFile` in `useSocket`, a **Local
+  Play** tab in `SourceSelector`, `Room.getSongUrl` resolves `local-device` to the
+  local blob URL, a "select this file to join" banner, and a queue badge
+  (waiting n/2 vs ready).
+- [x] **20.5** **Android:** `protocol/Fingerprint.kt` + `protocol/LocalFileStore.kt`,
+  `SocketClient.provideLocalFile`, a **Local** tab in `SourceSelectorSheet`,
+  `ExoPlayerManager.resolveUrl` plays the local `content://` URI, and a queue badge.
+- [x] **20.6** **Verified:** integration test (10/10) — held until 2 providers,
+  matching key releases and stays one item, different key is a separate held item,
+  ready item plays, held item is not playable, provider leaving re-holds the item.
+  Web build + lint clean; Android `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+
+**Limits / follow-ups:** local files live in memory for the session (re-select
+after a reload); a peer who doesn't have the file can't hear a local item (they
+must select their own copy). **P2P transfer (15.2)** is the follow-up so a peer
+without the file can obtain it.
+
+## Section 21 - UI/UX revamp (warm, minimal, tinted)
+
+**Goal:** move away from the retro cassette theme to a modern, minimal, tinted
+design (cream / brown / muted purple) with translucent, rounded surfaces, applied
+consistently on web and Android. Reference for principles (not code): Echo Music
+(GPL-3.0) — glassmorphism, rounded shapes, pill nav, gradient cards.
+
+- [x] **21.1** Web design system (`client/src/index.css`): warm token set (dark +
+  light via `prefers-color-scheme`), Inter font, component classes (`.card`,
+  `.btn`, `.icon-btn`, `.input`, `.segmented`, `.chip`, `.role-badge`,
+  `.progress-bar`, `.art-tile`, `.visualizer`). Legacy classes
+  (`.cassette-frame`, `.walkman-btn`, `.walkman-input`) are aliased so existing
+  components restyle automatically.
+- [x] **21.2** Web surfaces rebuilt: `WalkmanPlayer` (album tile + scrubber +
+  pill transport + source chip, reels removed), `Landing` (hero card, segmented
+  tabs, pill role chips), `Room` shell (glass top bar, room-id chip, panel
+  borders). Replaced all hardcoded retro-gold `rgba(192,160,96,…)` with the
+  `--accent-rgb` token across components.
+- [x] **21.3** Web shell metadata (`index.html`): Inter preconnect, `theme-color`,
+  description, updated title.
+- [x] **21.4** Android theme: new `WojoColors` palette (+ `SurfaceVariant`,
+  `AccentInk`, `Brown`, `Cream`, `TextMuted`, `Border`) and `darkColorScheme`,
+  `Shapes`, applied via a new `WojoTheme` (`Theme.kt`) in `MainActivity`.
+- [x] **21.5** Android surfaces: `PlayerBar` (art tile, filled play button, pill
+  role badge), `LandingScreen` (rounded card, pill segmented tabs, rounded role
+  options, accent-ink button text), `ParticipantsSheet` (brown moderator color).
+- [x] **21.6** Verified: web `npm run build` + lint clean; Android
+  `:app:compileDebugKotlin` BUILD SUCCESSFUL.
+- [x] **21.7** Docs: DESIGN.md "Design System" section (palette + principles +
+  implementation).
+
+
 
 
 

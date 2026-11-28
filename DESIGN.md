@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Wojo Music is a real-time synchronized music player where multiple users can join a virtual room, add songs to a shared queue, and listen to music together in perfect sync. The UI is themed after a retro cassette player.
+Wojo Music is a real-time synchronized music player where multiple users can join a virtual room, add songs to a shared queue, and listen to music together in perfect sync. The UI uses a warm, minimal, tinted design system (cream / brown / muted purple) with translucent, rounded surfaces — see "Design System" below.
 
 ## 2. Design Decisions
 
@@ -217,14 +217,35 @@ Controller Client          Server           Other Clients
 - Mobile: iOS Safari, Android Chrome
 - Audio formats vary by browser; MP3 has widest support
 
-## 7. Future Considerations
+## 7. Design System
+
+Warm, minimal, tinted. Shared across web and Android so both clients match.
+
+**Palette** (dark default; light variant on web via `prefers-color-scheme`):
+- Background `#17141A` (warm plum-charcoal) · Surface `#201C24` · Surface variant `#2A2331`
+- Text primary `#F1E9DE` (cream) · secondary `#B0A395` · muted `#7E7264`
+- Accent `#B9A7E6` (muted purple) · strong `#9E88D8` · ink `#1A1424`
+- Brown `#C9A57E` (camel) · danger `#E57373` · success `#7FC8A9`
+- Light (web): bg `#F6F1EA`, surface `#FFFFFF`, accent `#6C5AA0`, brown `#9A6B43`, text `#2B2420`
+
+**Principles** (inspired by modern music apps such as Echo Music — principles only, no code copied):
+- Translucent, blurred surfaces (glassmorphism) with subtle 1px borders.
+- Rounded corners (10–24dp) and pill buttons / segmented tabs.
+- One hero player (art tile + scrubber + transport) as the visual anchor.
+- Gradient accent for primary actions; low-chroma neutrals elsewhere.
+
+**Implementation:**
+- Web: `client/src/index.css` tokens + component classes (`.card`, `.btn`, `.input`, `.segmented`, `.chip`, `.art-tile`, `.progress-bar`). Legacy classes (`.cassette-frame`, `.walkman-btn`, `.walkman-input`) are aliased to the new look so older components restyle automatically.
+- Android: `WojoColors.kt` (palette + `darkColorScheme` + `Shapes`) applied via `WojoTheme` in `Theme.kt`.
+
+## 8. Future Considerations
 
 - **Authentication** - Simple password protection for rooms
 - **Persistence** - Optional database for room history
 - **Transcoding** - Server-side audio conversion for unsupported formats
 - **CDN / object storage** - Offload large-file storage to R2/B2 for 500MB+ audiobooks; private bucket + short-lived presigned URLs gated by room membership (see IMPLEMENTATION_PLAN Section 15.1)
 - **P2P local-source transfer** - WebRTC/WebTorrent so a peer's local file reaches other peers without the server storing it (Section 15.2)
-- **Pure local-source sync** - When every peer already has the file, sync only playback state (Section 15.3)
+- **Pure local-source sync** - When every peer already has the file, sync only playback state (Section 15.3; implemented as the "Local Play" source)
 - **VLC-inspired features** - Playback speed, A-B loop, sleep timer, bookmarks, equalizer, m3u import/export (features/concepts only — VLC is GPL, no code reused; see Section 16)
 - **Volume Control** - Per-participant volume adjustment
 - **Playlist Import** - From Spotify, YouTube, local files

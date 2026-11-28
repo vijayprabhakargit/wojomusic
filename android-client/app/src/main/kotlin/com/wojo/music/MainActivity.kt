@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         val saved = sessionStore.load()
 
         setContent {
-            MaterialTheme(colorScheme = WojoColors.darkColorScheme) {
+            WojoTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

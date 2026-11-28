@@ -196,7 +196,7 @@ export default function SearchPanel({ socket }) {
                     background: 'rgba(255,255,255,0.03)',
                     transition: 'background 0.2s',
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(192,160,96,0.1)'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(var(--accent-rgb),0.1)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}
                 >
                   {/* Thumbnail */}

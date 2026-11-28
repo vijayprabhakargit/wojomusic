@@ -49,236 +49,155 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
     }
   };
 
+  const roleOptions = [
+    { value: 'moderator', label: 'Moderator', desc: 'Control playback & queue' },
+    { value: 'listener', label: 'Listener', desc: 'Listen & chat' },
+  ];
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
-      <div className="cassette-frame" style={{
-        maxWidth: '500px',
-        width: '100%',
-        padding: '40px',
-      }}>
-        {/* Logo / Header */}
-                <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-                  <img
-                    src="/favicon.svg"
-                    alt="Wojo Music"
-                    style={{ width: '64px', height: '64px', marginBottom: '10px' }}
-                  />
-                  <h1 style={{
-                    fontSize: '24px',
-                    color: 'var(--accent)',
-                    marginBottom: '8px',
-                    letterSpacing: '2px',
-                    textTransform: 'uppercase',
-                  }}>
-                    Wojo Music
-                  </h1>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                    Listen together. Real-time sync.
-                  </p>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+      <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '36px 32px' }}>
+
+        {/* Header */}
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+          <div className="art-tile" style={{ width: '72px', height: '72px', margin: '0 auto 14px', fontSize: '32px' }}>
+            <span style={{ position: 'relative', zIndex: 1 }}>♪</span>
+          </div>
+          <h1 style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.3px', marginBottom: '6px' }}>
+            Wojo Music
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Listen together, perfectly in sync.</p>
         </div>
 
         {/* Connection status */}
         {!socket.isConnected && (
           <div style={{
-            textAlign: 'center',
-            padding: '8px',
-            marginBottom: '15px',
-            background: 'rgba(192, 57, 43, 0.2)',
-            border: '1px solid var(--danger)',
-            borderRadius: '4px',
-            color: 'var(--danger)',
-            fontSize: '13px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            padding: '10px', marginBottom: '18px',
+            background: 'rgba(229,115,115,0.12)', border: '1px solid var(--danger)',
+            borderRadius: 'var(--radius)', color: 'var(--danger)', fontSize: '13px',
           }}>
-            ⚠ Connecting to server...
+            <span className="pulse">●</span> Connecting to server…
           </div>
         )}
 
-        {/* Tab Switch */}
-        <div style={{
-          display: 'flex',
-          marginBottom: '20px',
-          borderBottom: '1px solid #444',
-        }}>
-          <button
-            className="walkman-btn"
-            style={{
-              flex: 1,
-              borderRadius: '4px 4px 0 0',
-              borderBottom: tab === 'create' ? '2px solid var(--accent)' : '2px solid transparent',
-              background: tab === 'create' ? 'rgba(192,160,96,0.1)' : 'transparent',
-            }}
-            onClick={() => { setTab('create'); setError(''); }}
-          >
-            🎤 Create Room
-          </button>
-          <button
-            className="walkman-btn"
-            style={{
-              flex: 1,
-              borderRadius: '4px 4px 0 0',
-              borderBottom: tab === 'join' ? '2px solid var(--accent)' : '2px solid transparent',
-              background: tab === 'join' ? 'rgba(192,160,96,0.1)' : 'transparent',
-            }}
-            onClick={() => { setTab('join'); setError(''); }}
-          >
-            🎧 Join Room
-          </button>
+        {/* Tabs */}
+        <div className="segmented" style={{ marginBottom: '22px' }}>
+          <button className={tab === 'create' ? 'active' : ''} onClick={() => { setTab('create'); setError(''); }}>Create room</button>
+          <button className={tab === 'join' ? 'active' : ''} onClick={() => { setTab('join'); setError(''); }}>Join room</button>
         </div>
 
-        {/* Name field - common */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)', fontSize: '13px' }}>
-            Your Name
+        {/* Name */}
+        <div style={{ marginBottom: '16px' }}>
+          <label style={{ display: 'block', marginBottom: '6px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>
+            Your name
           </label>
           <input
-            className="walkman-input"
-            placeholder="Enter your name..."
+            className="input"
+            placeholder="Enter your name…"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                tab === 'create' ? handleCreate() : handleJoin();
-              }
-            }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { tab === 'create' ? handleCreate() : handleJoin(); } }}
             maxLength={30}
           />
         </div>
 
         {tab === 'create' ? (
           <>
-            {/* Role selection for creator */}
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)', fontSize: '13px' }}>
-                Your Role
+            <div style={{ marginBottom: '22px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>
+                Your role
               </label>
               <div style={{ display: 'flex', gap: '8px' }}>
-                {[
-                  { value: 'moderator', label: '⚙ Moderator', desc: 'Can control playback & queue' },
-                  { value: 'listener', label: '🎧 Listener', desc: 'Only add songs & chat' },
-                ].map((opt) => (
+                {roleOptions.map((opt) => (
                   <button
                     key={opt.value}
-                    className={`walkman-btn ${role === opt.value ? 'primary' : ''}`}
-                    style={{ flex: 1, fontSize: '12px', padding: '10px 8px' }}
                     onClick={() => setRole(opt.value)}
+                    className="btn"
+                    style={{
+                      flex: 1, padding: '12px 10px', borderRadius: 'var(--radius)',
+                      background: role === opt.value ? 'rgba(var(--accent-rgb),0.16)' : 'var(--surface-2)',
+                      borderColor: role === opt.value ? 'var(--accent)' : 'var(--border)',
+                      textAlign: 'center',
+                    }}
                   >
-                    <div>{opt.label}</div>
-                    <div style={{ fontSize: '10px', opacity: 0.7, marginTop: '4px' }}>{opt.desc}</div>
+                    <div style={{ fontSize: '13px', fontWeight: 600 }}>{opt.label}</div>
+                    <div style={{ fontSize: '10px', color: 'var(--text-secondary)', marginTop: '3px' }}>{opt.desc}</div>
                   </button>
                 ))}
               </div>
-              <p style={{
-                fontSize: '11px',
-                color: 'var(--text-secondary)',
-                marginTop: '6px',
-                fontStyle: 'italic'
-              }}>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
                 You'll be the admin since you're creating the room.
               </p>
             </div>
 
-            <button
-              className="walkman-btn primary"
-              style={{ width: '100%', padding: '12px' }}
-              onClick={handleCreate}
-              disabled={loading || !socket.isConnected}
-            >
-              {loading ? 'Creating Room...' : '🎵 Create Music Room'}
+            <button className="btn primary" style={{ width: '100%', padding: '14px', fontSize: '15px' }}
+              onClick={handleCreate} disabled={loading || !socket.isConnected}>
+              {loading ? 'Creating room…' : 'Create music room'}
             </button>
           </>
         ) : (
           <>
-            {/* Room ID input */}
-            <div style={{ marginBottom: '15px' }}>
-              <label style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)', fontSize: '13px' }}>
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '6px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>
                 Room ID
               </label>
               <input
-                className="walkman-input"
-                placeholder="Enter room ID (e.g. ABC123)..."
+                className="input"
+                placeholder="ABC123"
                 value={roomIdInput}
                 onChange={(e) => setRoomIdInput(e.target.value.toUpperCase())}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleJoin();
-                }}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleJoin(); }}
                 maxLength={6}
-                style={{ textTransform: 'uppercase', letterSpacing: '4px', textAlign: 'center', fontSize: '20px' }}
+                style={{ textTransform: 'uppercase', letterSpacing: '8px', textAlign: 'center', fontSize: '22px', fontWeight: 600 }}
               />
             </div>
 
-            {/* Role selection for joiner */}
-            <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)', fontSize: '13px' }}>
+            <div style={{ marginBottom: '22px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 500 }}>
                 Join as
               </label>
               <div style={{ display: 'flex', gap: '8px' }}>
-                {[
-                  { value: 'moderator', label: '⚙ Moderator' },
-                  { value: 'listener', label: '🎧 Listener' },
-                ].map((opt) => (
+                {roleOptions.map((opt) => (
                   <button
                     key={opt.value}
-                    className={`walkman-btn ${joinRole === opt.value ? 'primary' : ''}`}
-                    style={{ flex: 1, fontSize: '12px', padding: '10px' }}
                     onClick={() => setJoinRole(opt.value)}
+                    className="btn"
+                    style={{
+                      flex: 1, padding: '12px 10px', borderRadius: 'var(--radius)',
+                      background: joinRole === opt.value ? 'rgba(var(--accent-rgb),0.16)' : 'var(--surface-2)',
+                      borderColor: joinRole === opt.value ? 'var(--accent)' : 'var(--border)',
+                      fontSize: '13px', fontWeight: 600,
+                    }}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
-              <p style={{
-                fontSize: '11px',
-                color: 'var(--text-secondary)',
-                marginTop: '6px',
-                fontStyle: 'italic'
-              }}>
-                You can be a moderator (control playback) or a listener (just listen & chat).
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                Moderators control playback; listeners just listen and chat.
               </p>
             </div>
 
-            <button
-              className="walkman-btn primary"
-              style={{ width: '100%', padding: '12px' }}
-              onClick={handleJoin}
-              disabled={loading || !socket.isConnected}
-            >
-              {loading ? 'Joining Room...' : '🎧 Join Room'}
+            <button className="btn primary" style={{ width: '100%', padding: '14px', fontSize: '15px' }}
+              onClick={handleJoin} disabled={loading || !socket.isConnected}>
+              {loading ? 'Joining room…' : 'Join room'}
             </button>
           </>
         )}
 
-        {/* Error message */}
         {error && (
           <div style={{
-            marginTop: '15px',
-            padding: '10px',
-            background: 'rgba(192, 57, 43, 0.15)',
-            border: '1px solid var(--danger)',
-            borderRadius: '4px',
-            color: 'var(--danger)',
-            textAlign: 'center',
-            fontSize: '13px',
+            marginTop: '16px', padding: '11px', textAlign: 'center', fontSize: '13px',
+            background: 'rgba(229,115,115,0.12)', border: '1px solid var(--danger)',
+            borderRadius: 'var(--radius)', color: 'var(--danger)',
           }}>
             {error}
           </div>
         )}
 
-        {/* Footer */}
-        <div style={{
-          marginTop: '25px',
-          textAlign: 'center',
-          color: 'var(--text-secondary)',
-          fontSize: '12px',
-          borderTop: '1px solid #333',
-          paddingTop: '15px',
-        }}>
-          <p>🐱 Wojo Music — listen together.</p>
+        <div style={{ marginTop: '26px', paddingTop: '16px', borderTop: '1px solid var(--border)', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
+          Uploaded files · YouTube · Google Drive · Local play — synced for everyone.
         </div>
       </div>
     </div>

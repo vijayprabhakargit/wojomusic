@@ -52,7 +52,7 @@ export default function Chat({
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '10px 14px',
-        borderBottom: '1px solid rgba(192,160,96,0.2)',
+        borderBottom: '1px solid rgba(var(--accent-rgb),0.2)',
       }}>
         <button
           className="walkman-btn"
@@ -60,7 +60,7 @@ export default function Chat({
           style={{
             padding: '4px 10px',
             fontSize: '13px',
-            background: showParticipants ? 'rgba(192,160,96,0.1)' : 'none',
+            background: showParticipants ? 'rgba(var(--accent-rgb),0.1)' : 'none',
             borderColor: showParticipants ? 'var(--accent)' : '#555',
             display: 'flex',
             alignItems: 'center',
@@ -111,8 +111,8 @@ export default function Chat({
                 padding: '8px 10px',
                 marginBottom: '4px',
                 borderRadius: '6px',
-                background: p.id === myInfo?.id ? 'rgba(192,160,96,0.1)' : 'rgba(255,255,255,0.02)',
-                border: p.id === myInfo?.id ? '1px solid rgba(192,160,96,0.3)' : '1px solid transparent',
+                background: p.id === myInfo?.id ? 'rgba(var(--accent-rgb),0.1)' : 'rgba(255,255,255,0.02)',
+                border: p.id === myInfo?.id ? '1px solid rgba(var(--accent-rgb),0.3)' : '1px solid transparent',
               }}
             >
               <div style={{
@@ -186,9 +186,9 @@ export default function Chat({
                   padding: '6px 8px',
                   borderRadius: '6px',
                   background: msg.isSystem
-                    ? 'rgba(192,160,96,0.08)'
+                    ? 'rgba(var(--accent-rgb),0.08)'
                     : msg.senderId === myInfo?.id
-                      ? 'rgba(192,160,96,0.12)'
+                      ? 'rgba(var(--accent-rgb),0.12)'
                       : 'transparent',
                   borderLeft: msg.isSystem ? '2px solid var(--accent)' : '2px solid transparent',
                 }}
@@ -255,7 +255,7 @@ export default function Chat({
       {!showParticipants && (
         <div style={{
           padding: '10px',
-          borderTop: '1px solid rgba(192,160,96,0.2)',
+          borderTop: '1px solid rgba(var(--accent-rgb),0.2)',
           display: 'flex',
           gap: '8px',
         }}>

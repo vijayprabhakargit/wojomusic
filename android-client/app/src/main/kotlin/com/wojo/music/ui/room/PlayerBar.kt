@@ -2,12 +2,14 @@ package com.wojo.music.ui.room
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,21 +43,37 @@ fun PlayerBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(WojoColors.DarkSurface)
-            .padding(12.dp)
+            .padding(14.dp)
     ) {
-        // ── Now playing + status/role ──
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // ── Artwork + now playing ──
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        Brush.linearGradient(listOf(WojoColors.Accent, WojoColors.Brown))
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = currentSong?.title?.trim()?.take(1)?.uppercase() ?: "♪",
+                    color = WojoColors.AccentInk,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = currentSong?.title ?: "No track playing",
                     color = if (hasSong) WojoColors.TextPrimary else WojoColors.TextSecondary,
-                    fontSize = 14.sp,
-                    fontWeight = if (hasSong) FontWeight.Bold else FontWeight.Normal,
+                    fontSize = 15.sp,
+                    fontWeight = if (hasSong) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -74,8 +92,8 @@ fun PlayerBar(
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (isPlaying) WojoColors.Success else WojoColors.TextSecondary)
+                        .clip(CircleShape)
+                        .background(if (isPlaying) WojoColors.Success else WojoColors.TextMuted)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -86,48 +104,62 @@ fun PlayerBar(
                 if (!role.isNullOrBlank()) {
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = roleColor(role).copy(alpha = 0.18f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, roleColor(role))
+                        shape = RoundedCornerShape(50),
+                        color = roleColor(role).copy(alpha = 0.18f)
                     ) {
                         Text(
                             role,
                             color = roleColor(role),
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // ── Transport controls (visible to everyone; enabled for controllers) ──
+        // ── Transport ──
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onPrev, enabled = canControl && hasSong) {
-                Text("⏮", fontSize = 22.sp, color = if (canControl && hasSong) WojoColors.TextPrimary else WojoColors.TextSecondary)
+            TextButton(onClick = onPrev, enabled = canControl && hasSong) {
+                Text("⏮", fontSize = 22.sp, color = if (canControl && hasSong) WojoColors.TextPrimary else WojoColors.TextMuted)
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            IconButton(onClick = { if (isPlaying) onPause() else onPlay() }, enabled = canControl && hasSong) {
-                Text(
-                    if (isPlaying) "⏸" else "▶️",
-                    fontSize = 26.sp,
-                    color = if (canControl && hasSong) WojoColors.Accent else WojoColors.TextSecondary
-                )
+            Spacer(modifier = Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (canControl && hasSong)
+                            Brush.linearGradient(listOf(WojoColors.Accent, WojoColors.AccentStrong))
+                        else Brush.linearGradient(listOf(WojoColors.SurfaceVariant, WojoColors.SurfaceVariant))
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(
+                    onClick = { if (isPlaying) onPause() else onPlay() },
+                    enabled = canControl && hasSong
+                ) {
+                    Text(
+                        if (isPlaying) "⏸" else "▶",
+                        fontSize = 24.sp,
+                        color = WojoColors.AccentInk
+                    )
+                }
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            IconButton(onClick = onNext, enabled = canControl && hasSong) {
-                Text("⏭", fontSize = 22.sp, color = if (canControl && hasSong) WojoColors.TextPrimary else WojoColors.TextSecondary)
+            Spacer(modifier = Modifier.width(10.dp))
+            TextButton(onClick = onNext, enabled = canControl && hasSong) {
+                Text("⏭", fontSize = 22.sp, color = if (canControl && hasSong) WojoColors.TextPrimary else WojoColors.TextMuted)
             }
         }
 
-        // ── Seek / progress ──
+        // ── Seek ──
         Slider(
             value = sliderValue,
             onValueChange = {
@@ -141,19 +173,16 @@ fun PlayerBar(
             valueRange = 0f..(if (maxDuration > 0f) maxDuration else 1f),
             enabled = canControl && maxDuration > 0f,
             colors = SliderDefaults.colors(
-                thumbColor = WojoColors.Accent,
+                thumbColor = WojoColors.Cream,
                 activeTrackColor = WojoColors.Accent,
-                inactiveTrackColor = WojoColors.DarkBackground,
-                disabledThumbColor = WojoColors.TextSecondary,
-                disabledActiveTrackColor = WojoColors.TextSecondary,
-                disabledInactiveTrackColor = WojoColors.DarkBackground
+                inactiveTrackColor = WojoColors.SurfaceVariant,
+                disabledThumbColor = WojoColors.TextMuted,
+                disabledActiveTrackColor = WojoColors.TextMuted,
+                disabledInactiveTrackColor = WojoColors.SurfaceVariant
             )
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatTime(shownPosition), color = WojoColors.TextSecondary, fontSize = 10.sp)
             Text(formatTime(duration), color = WojoColors.TextSecondary, fontSize = 10.sp)
         }
@@ -162,6 +191,6 @@ fun PlayerBar(
 
 private fun roleColor(role: String) = when (role) {
     "admin" -> WojoColors.Accent
-    "moderator" -> WojoColors.Success
+    "moderator" -> WojoColors.Brown
     else -> WojoColors.TextSecondary
 }

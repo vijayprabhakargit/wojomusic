@@ -14,7 +14,7 @@ export default function Participants({ participants = [], myInfo, onClose }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '10px 14px',
-        borderBottom: '1px solid rgba(192,160,96,0.2)',
+        borderBottom: '1px solid rgba(var(--accent-rgb),0.2)',
       }}>
         <span style={{
           fontSize: '14px',
@@ -28,7 +28,7 @@ export default function Participants({ participants = [], myInfo, onClose }) {
           <span style={{
             fontSize: '11px',
             color: 'var(--text-secondary)',
-            background: 'rgba(192,160,96,0.1)',
+            background: 'rgba(var(--accent-rgb),0.1)',
             padding: '1px 6px',
             borderRadius: '10px',
           }}>
@@ -62,8 +62,8 @@ export default function Participants({ participants = [], myInfo, onClose }) {
               padding: '8px 10px',
               marginBottom: '6px',
               borderRadius: '6px',
-              background: p.id === myInfo?.id ? 'rgba(192,160,96,0.1)' : 'rgba(255,255,255,0.02)',
-              border: p.id === myInfo?.id ? '1px solid rgba(192,160,96,0.3)' : '1px solid transparent',
+              background: p.id === myInfo?.id ? 'rgba(var(--accent-rgb),0.1)' : 'rgba(255,255,255,0.02)',
+              border: p.id === myInfo?.id ? '1px solid rgba(var(--accent-rgb),0.3)' : '1px solid transparent',
             }}
           >
             {/* Avatar */}

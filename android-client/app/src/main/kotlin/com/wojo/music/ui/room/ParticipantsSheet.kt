@@ -80,7 +80,7 @@ private fun ParticipantItem(
                 shape = CircleShape,
                 color = when (participant.role) {
                     "admin" -> WojoColors.Accent.copy(alpha = 0.8f)
-                    "moderator" -> androidx.compose.ui.graphics.Color(0xFF42A5F5)
+                    "moderator" -> WojoColors.Brown
                     else -> WojoColors.TextSecondary.copy(alpha = 0.5f)
                 }
             ) {
@@ -122,7 +122,7 @@ private fun ParticipantItem(
                 shape = RoundedCornerShape(4.dp),
                 color = when (participant.role) {
                     "admin" -> WojoColors.Accent.copy(alpha = 0.3f)
-                    "moderator" -> androidx.compose.ui.graphics.Color(0xFF42A5F5).copy(alpha = 0.3f)
+                    "moderator" -> WojoColors.Brown.copy(alpha = 0.3f)
                     else -> WojoColors.TextSecondary.copy(alpha = 0.2f)
                 }
             ) {
@@ -130,7 +130,7 @@ private fun ParticipantItem(
                     participant.role.replaceFirstChar { it.uppercase() },
                     color = when (participant.role) {
                         "admin" -> WojoColors.Accent
-                        "moderator" -> androidx.compose.ui.graphics.Color(0xFF42A5F5)
+                        "moderator" -> WojoColors.Brown
                         else -> WojoColors.TextSecondary
                     },
                     fontSize = 11.sp,
