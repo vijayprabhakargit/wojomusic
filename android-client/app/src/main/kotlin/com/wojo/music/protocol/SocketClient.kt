@@ -410,6 +410,26 @@ class SocketClient(
         socket.emit("local:provide", json.encodeToJson(LocalProvidePayload(rid, mediaKey, fileName, size, duration, title)), ack)
     }
 
+    // ── Sleep timer / stop-at (host only) ──
+
+    fun setSleepDuration(minutes: Int, callback: ((SleepResult) -> Unit)? = null) {
+        val rid = _roomId.value ?: return
+        val ack = callback?.let { ackCallback<SleepResult>(it) }
+        socket.emit("player:sleep", json.encodeToJson(SleepDurationPayload(rid, "duration", minutes)), ack)
+    }
+
+    fun setSleepPosition(seconds: Float, callback: ((SleepResult) -> Unit)? = null) {
+        val rid = _roomId.value ?: return
+        val ack = callback?.let { ackCallback<SleepResult>(it) }
+        socket.emit("player:sleep", json.encodeToJson(SleepPositionPayload(rid, "position", seconds)), ack)
+    }
+
+    fun cancelSleep(callback: ((SleepResult) -> Unit)? = null) {
+        val rid = _roomId.value ?: return
+        val ack = callback?.let { ackCallback<SleepResult>(it) }
+        socket.emit("player:sleepCancel", json.encodeToJson(RoomIdPayload(rid)), ack)
+    }
+
     fun isConnected(): Boolean = socket.connected()
     fun rawSocket(): Socket = socket
 }

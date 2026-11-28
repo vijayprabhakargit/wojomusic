@@ -812,7 +812,7 @@ you cannot hear your own track at all.
   leave the room mid-solo.
 - [ ] **28.6** Show a "solo" badge on the player card while in private playback.
 
-## Section 29 - Sleep timer / stop-at (web DONE; Android planned)
+## Section 29 - Sleep timer / stop-at (web + Android done)
 
 A host-only timer that stops playback for the whole room: either after N minutes
 ("sleep in 30 min") or at a chosen point inside the current song ("stop at 1:30").
@@ -829,8 +829,10 @@ A host-only timer that stops playback for the whole room: either after N minutes
 - [x] **29.3** Verified end-to-end against a local server: the position timer stops
   playback by itself (target 3s → stopped at ~2.6s of playback), out-of-range
   input is rejected, cancel clears the timer, and listeners are refused.
-- [ ] **29.4** Android: moon button + presets + countdown in `PlayerBar`, and a
-  `sleep` field on the `PlayerState` model.
+- [x] **29.4** Android: moon button in `PlayerBar` opening a menu (5 / 15 / 30 / 60
+  min presets, "Stop at a time…" via a dialog, Cancel) with a live countdown and a
+  transient error line; `sleep` added to the `PlayerState` model plus
+  `setSleepDuration` / `setSleepPosition` / `cancelSleep` on `SocketClient`.
 - [ ] **29.5** Follow-up: add a "stop after this song" preset, and note timers are
   in-memory only (a server restart drops an armed timer).
 

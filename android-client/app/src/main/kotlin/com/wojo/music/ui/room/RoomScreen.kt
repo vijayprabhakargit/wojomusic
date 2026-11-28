@@ -39,6 +39,7 @@ fun RoomScreen(
     val volume by viewModel.volume.collectAsState()
     val shuffle by viewModel.shuffle.collectAsState()
     val repeatMode by viewModel.repeatMode.collectAsState()
+    val sleepError by viewModel.sleepError.collectAsState()
 
     val isConnected = connectionState == ConnectionState.CONNECTED
     val canControl = myInfo?.role == "admin" || myInfo?.role == "moderator"
@@ -145,7 +146,13 @@ fun RoomScreen(
             shuffle = shuffle,
             onToggleShuffle = viewModel::toggleShuffle,
             repeatMode = repeatMode,
-            onCycleRepeat = viewModel::cycleRepeatMode
+            onCycleRepeat = viewModel::cycleRepeatMode,
+            sleep = playerState?.sleep,
+            sleepError = sleepError,
+            onSetSleepMinutes = viewModel::setSleepDuration,
+            onSetSleepAt = viewModel::setSleepAt,
+            onCancelSleep = viewModel::cancelSleep,
+            onClearSleepError = viewModel::clearSleepError
         )
 
         Spacer(modifier = Modifier.height(8.dp))

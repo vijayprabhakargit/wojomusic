@@ -17,7 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -25,15 +30,18 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.automirrored.rounded.VolumeDown
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,13 +55,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
+import com.wojo.music.protocol.SleepTimer
 import com.wojo.music.protocol.Song
 import com.wojo.music.ui.theme.WojoGlass
 import com.wojo.music.ui.theme.rememberSongArtwork
+import kotlinx.coroutines.delay
 
 /**
  * The Aero player card: album art, now-playing text, an accent-filled circular
@@ -79,7 +90,13 @@ fun PlayerBar(
     shuffle: Boolean,
     onToggleShuffle: () -> Unit,
     repeatMode: String,
-    onCycleRepeat: () -> Unit
+    onCycleRepeat: () -> Unit,
+    sleep: SleepTimer? = null,
+    sleepError: String? = null,
+    onSetSleepMinutes: (Int) -> Unit = {},
+    onSetSleepAt: (Float) -> Unit = {},
+    onCancelSleep: () -> Unit = {},
+    onClearSleepError: () -> Unit = {}
 ) {
     val hasSong = currentSong != null
     val maxDuration = if (duration > 0f) duration else 0f
@@ -96,6 +113,32 @@ fun PlayerBar(
         volume < 0.5f -> Icons.AutoMirrored.Rounded.VolumeDown
         else -> Icons.AutoMirrored.Rounded.VolumeUp
     }
+
+    // ── Sleep timer / stop-at ──
+    var sleepMenuOpen by remember { mutableStateOf(false) }
+    var showSleepAtDialog by remember { mutableStateOf(false) }
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    // Tick once a second while a timer is armed so the countdown stays live.
+    LaunchedEffect(sleep?.stopAt) {
+        if (sleep == null) return@LaunchedEffect
+        while (true) {
+            nowMs = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+
+    // Clear a transient error after a few seconds.
+    LaunchedEffect(sleepError) {
+        if (sleepError != null) {
+            delay(4000)
+            onClearSleepError()
+        }
+    }
+
+    val sleepCountdown = if (sleep != null && sleep.stopAt > 0) {
+        formatTime(((sleep.stopAt - nowMs) / 1000f).coerceAtLeast(0f))
+    } else ""
 
     WojoGlass(
         modifier = Modifier.fillMaxWidth(),
@@ -299,7 +342,137 @@ fun PlayerBar(
                     )
                 )
             }
+
+            // ── Sleep timer / stop-at (host only) ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box {
+                    IconButton(onClick = { sleepMenuOpen = true }, enabled = canControl) {
+                        Icon(
+                            Icons.Rounded.Bedtime,
+                            contentDescription = "Sleep timer",
+                            tint = if (sleep != null) WojoColors.Accent else WojoColors.TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = sleepMenuOpen,
+                        onDismissRequest = { sleepMenuOpen = false }
+                    ) {
+                        listOf(5, 15, 30, 60).forEach { mins ->
+                            DropdownMenuItem(
+                                text = { Text("Sleep in $mins min") },
+                                onClick = {
+                                    sleepMenuOpen = false
+                                    onSetSleepMinutes(mins)
+                                }
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Stop at a time…") },
+                            onClick = {
+                                sleepMenuOpen = false
+                                showSleepAtDialog = true
+                            }
+                        )
+                        if (sleep != null) {
+                            DropdownMenuItem(
+                                text = { Text("Cancel timer", color = WojoColors.Danger) },
+                                onClick = {
+                                    sleepMenuOpen = false
+                                    onCancelSleep()
+                                }
+                            )
+                        }
+                    }
+                }
+
+                if (sleep != null) {
+                    Text(
+                        "Sleep ${if (sleep.mode == "position") "stops at " else "in "}$sleepCountdown",
+                        color = WojoColors.Accent,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                if (sleep != null) {
+                    TextButton(onClick = onCancelSleep, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text("Stop timer", color = WojoColors.TextSecondary, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            if (sleepError != null) {
+                Text(
+                    sleepError,
+                    color = WojoColors.Danger,
+                    fontSize = 11.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
+    }
+
+    if (showSleepAtDialog) {
+        var atText by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showSleepAtDialog = false },
+            title = { Text("Stop at a time", color = WojoColors.TextPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(
+                        "Stop playback at a point inside the current song.",
+                        color = WojoColors.TextSecondary,
+                        fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = atText,
+                        onValueChange = { atText = it },
+                        singleLine = true,
+                        placeholder = { Text("1:30", color = WojoColors.TextMuted) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val secs = parseTimeInput(atText)
+                    if (secs != null && secs > 0f) {
+                        showSleepAtDialog = false
+                        onSetSleepAt(secs)
+                    }
+                }) { Text("Set", color = WojoColors.Accent) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSleepAtDialog = false }) {
+                    Text("Cancel", color = WojoColors.TextSecondary)
+                }
+            },
+            containerColor = WojoColors.SurfaceVariant
+        )
+    }
+}
+
+/** Accept "1:30" or "90" and return seconds (or null). */
+private fun parseTimeInput(value: String): Float? {
+    val raw = value.trim()
+    if (raw.isEmpty()) return null
+    return if (raw.contains(':')) {
+        val parts = raw.split(':')
+        val mins = parts.getOrNull(0)?.trim()?.toFloatOrNull()
+        val secs = parts.getOrNull(1)?.trim()?.toFloatOrNull()
+        if (mins == null || secs == null) null else mins * 60f + secs
+    } else {
+        raw.toFloatOrNull()
     }
 }
 

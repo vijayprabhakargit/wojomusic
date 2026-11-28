@@ -187,6 +187,36 @@ class RoomViewModel @Inject constructor(
         sessionStore.saveRepeatMode(next)
     }
 
+    // ── Sleep timer / stop-at (host only) ──
+
+    private val _sleepError = MutableStateFlow<String?>(null)
+    val sleepError: StateFlow<String?> = _sleepError.asStateFlow()
+
+    fun setSleepDuration(minutes: Int) {
+        _sleepError.value = null
+        socket.setSleepDuration(minutes) { res ->
+            if (!res.success) _sleepError.value = res.error ?: "Could not set the timer"
+        }
+    }
+
+    fun setSleepAt(seconds: Float) {
+        _sleepError.value = null
+        socket.setSleepPosition(seconds) { res ->
+            if (!res.success) _sleepError.value = res.error ?: "Could not set the timer"
+        }
+    }
+
+    fun cancelSleep() {
+        _sleepError.value = null
+        socket.cancelSleep { res ->
+            if (!res.success) _sleepError.value = res.error ?: "Could not clear the timer"
+        }
+    }
+
+    fun clearSleepError() {
+        _sleepError.value = null
+    }
+
     // ── Queue actions ──
 
     fun addToQueue(song: Song) {

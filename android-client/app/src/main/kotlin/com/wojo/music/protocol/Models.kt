@@ -11,7 +11,17 @@ data class PlayerState(
     @SerialName("currentIndex") val currentIndex: Int = -1,
     @SerialName("isPlaying") val isPlaying: Boolean = false,
     @SerialName("position") val position: Float = 0f,
-    @SerialName("lastUpdated") val lastUpdated: Long = 0L
+    @SerialName("lastUpdated") val lastUpdated: Long = 0L,
+    // Sleep timer / stop-at, or null when none is armed.
+    val sleep: SleepTimer? = null
+)
+
+/** Host-set sleep timer. `stopAt` is an absolute wall-clock time (epoch ms). */
+@Serializable
+data class SleepTimer(
+    @SerialName("stopAt") val stopAt: Long = 0L,
+    val mode: String = "duration",   // "duration" | "position"
+    @SerialName("setBy") val setBy: String = ""
 )
 
 @Serializable
@@ -221,4 +231,25 @@ data class FileUploadPayload(
 data class YoutubeAddPayload(
     @SerialName("roomId") val roomId: String,
     val url: String
+)
+
+@Serializable
+data class SleepDurationPayload(
+    @SerialName("roomId") val roomId: String,
+    val mode: String = "duration",
+    val minutes: Int
+)
+
+@Serializable
+data class SleepPositionPayload(
+    @SerialName("roomId") val roomId: String,
+    val mode: String = "position",
+    val position: Float
+)
+
+@Serializable
+data class SleepResult(
+    val success: Boolean = false,
+    val error: String? = null,
+    val sleep: SleepTimer? = null
 )
