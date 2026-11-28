@@ -395,6 +395,21 @@ class SocketClient(
         socket.emit("youtube:add", json.encodeToJson(YoutubeAddPayload(rid, url)), ack)
     }
 
+    // ── Local Play (register this device's local copy; no upload) ──
+
+    fun provideLocalFile(
+        mediaKey: String,
+        fileName: String,
+        size: Long,
+        duration: Float,
+        title: String,
+        callback: ((LocalProvideResult) -> Unit)? = null
+    ) {
+        val rid = _roomId.value ?: return
+        val ack = callback?.let { ackCallback<LocalProvideResult>(it) }
+        socket.emit("local:provide", json.encodeToJson(LocalProvidePayload(rid, mediaKey, fileName, size, duration, title)), ack)
+    }
+
     fun isConnected(): Boolean = socket.connected()
     fun rawSocket(): Socket = socket
 }

@@ -6,6 +6,7 @@ import QueuePanel from '../components/QueuePanel';
 import Chat from '../components/Chat';
 import Participants from '../components/Participants';
 import SearchPanel from '../components/SearchPanel';
+import { getLocalObjectUrl, hasLocalFile } from '../utils/localFiles';
 
 // Extract an 11-char video id from any common YouTube URL shape
 const extractYtId = (url) => {
@@ -188,6 +189,10 @@ export default function Room({ socket, onLeave }) {
 
   const getSongUrl = (song) => {
     if (!song) return null;
+    // Local Play: play this device's own copy of the file.
+    if (song.source === 'local-device') {
+      return getLocalObjectUrl(song.mediaKey);
+    }
     if (song.streamUrl) {
       if (song.streamUrl.startsWith('http')) return song.streamUrl;
       return `${window.location.origin}${song.streamUrl}`;
@@ -449,45 +454,30 @@ export default function Room({ socket, onLeave }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '10px 16px',
-        marginBottom: '10px',
+        padding: '10px 14px',
+        marginBottom: '12px',
         flexWrap: 'wrap',
-        gap: '8px',
+        gap: '10px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img src="/favicon.svg" alt="Wojo" style={{ width: '28px', height: '28px' }} />
-                    <span style={{ color: 'var(--accent)', fontSize: '16px', fontWeight: 'bold' }}>
-                      Wojo Music
-                    </span>
+          <div className="art-tile" style={{ width: '34px', height: '34px', fontSize: '17px' }}>
+            <span style={{ position: 'relative', zIndex: 1 }}>♪</span>
+          </div>
+          <span style={{ fontSize: '16px', fontWeight: 700 }}>Wojo Music</span>
           {!isConnected && (
-            <span style={{ color: 'var(--danger)', fontSize: '12px' }}>
-              ⚠ Disconnected
-            </span>
+            <span className="chip" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}>● Disconnected</span>
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Room:</span>
-            <span style={{ color: 'var(--accent)', fontWeight: 'bold', fontSize: '16px', letterSpacing: '2px' }}>
-              {roomId}
-            </span>
-            <button
-              className="walkman-btn"
-              onClick={copyRoomId}
-              style={{ padding: '4px 8px', fontSize: '12px' }}
-              title="Copy invite link"
-            >
-              {copied ? '✅ Copied!' : '🔗 Share'}
-            </button>
-          </div>
-
-          <button
-            className="walkman-btn danger"
-            onClick={onLeave}
-            style={{ padding: '6px 12px', fontSize: '13px' }}
-          >
-            ✕ Leave
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span className="chip" style={{ letterSpacing: '2px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            {roomId}
+          </span>
+          <button className="btn" onClick={copyRoomId} style={{ padding: '7px 14px', fontSize: '13px' }} title="Copy invite link">
+            {copied ? '✓ Copied' : '🔗 Share'}
+          </button>
+          <button className="btn danger" onClick={onLeave} style={{ padding: '7px 14px', fontSize: '13px' }}>
+            Leave
           </button>
         </div>
       </div>
@@ -541,6 +531,22 @@ export default function Room({ socket, onLeave }) {
                                     showVideo={showVideo && !ytError}
                                                 onToggleVideo={isYtMode && !ytError ? () => setShowVideo(v => !v) : undefined}
                                               />
+
+          {/* Local Play: this device hasn't selected the file yet */}
+          {currentSong?.source === 'local-device' && !hasLocalFile(currentSong.mediaKey) && (
+            <div style={{
+              marginTop: '10px',
+              padding: '10px',
+              background: 'rgba(124,107,168,0.15)',
+              border: '1px solid var(--accent)',
+              borderRadius: '6px',
+              color: 'var(--text-secondary)',
+              fontSize: '13px',
+              textAlign: 'center',
+            }}>
+              📱 This song plays from each listener's own device. Open <strong>Add Song → Local Play</strong> and pick "{currentSong.title}" to join in.
+            </div>
+          )}
 
           {/* YouTube video toggle lives in the walkman's status row
                         (left of "Add Song") */}
@@ -740,7 +746,7 @@ export default function Room({ socket, onLeave }) {
                   style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     padding: '8px 10px', cursor: 'pointer', userSelect: 'none',
-                    borderBottom: collapsed.queue ? 'none' : '1px solid rgba(192,160,96,0.15)',
+                    borderBottom: collapsed.queue ? 'none' : '1px solid var(--border)',
                     fontSize: '13px', fontWeight: 'bold', flexShrink: 0,
                   }}
                 >
@@ -748,7 +754,7 @@ export default function Room({ socket, onLeave }) {
                     {queue.length > 0 && (
                       <span style={{
                         fontSize: '11px', color: 'var(--text-secondary)',
-                        background: 'rgba(192,160,96,0.1)',
+                        background: 'rgba(var(--accent-rgb),0.12)',
                         padding: '1px 6px', borderRadius: '10px',
                         marginLeft: '6px',
                       }}>
@@ -798,7 +804,7 @@ export default function Room({ socket, onLeave }) {
                   style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     padding: '8px 10px', cursor: 'pointer', userSelect: 'none',
-                    borderBottom: collapsed.search ? 'none' : '1px solid rgba(192,160,96,0.15)',
+                    borderBottom: collapsed.search ? 'none' : '1px solid var(--border)',
                     fontSize: '13px', fontWeight: 'bold', flexShrink: 0,
                   }}
                 >
@@ -825,7 +831,7 @@ export default function Room({ socket, onLeave }) {
                   style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     padding: '8px 10px', cursor: 'pointer', userSelect: 'none',
-                    borderBottom: collapsed.chat ? 'none' : '1px solid rgba(192,160,96,0.15)',
+                    borderBottom: collapsed.chat ? 'none' : '1px solid var(--border)',
                     fontSize: '13px', fontWeight: 'bold', flexShrink: 0,
                   }}
                 >

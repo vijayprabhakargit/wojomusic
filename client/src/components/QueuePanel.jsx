@@ -92,9 +92,9 @@ return (
                               marginBottom: '4px',
                               borderRadius: '6px',
                               background: isPlaying
-                                ? 'rgba(192,160,96,0.15)'
+                                ? 'rgba(var(--accent-rgb),0.15)'
                                 : dragIndex === index
-                                  ? 'rgba(192,160,96,0.3)'
+                                  ? 'rgba(var(--accent-rgb),0.3)'
                                   : 'rgba(255,255,255,0.03)',
                               border: isPlaying ? '1px solid var(--accent)' : '1px solid transparent',
                               cursor: isPlaying ? 'default' : canControl ? 'pointer' : 'default',
@@ -137,8 +137,12 @@ return (
                   }}>
                     <span>{song.addedBy}</span>
                     <span>·</span>
-                    <span style={{ textTransform: 'uppercase', fontSize: '9px' }}>
-                      {song.source === 'gdrive' ? '? Drive' : song.source === 'youtube' ? '?? YouTube' : '?? Local'}
+                    <span style={{ fontSize: '9px' }}>
+                      {song.source === 'gdrive' ? '☁ Drive'
+                        : song.source === 'youtube' ? '🎬 YouTube'
+                        : song.source === 'local-device'
+                          ? (song.held ? `📱 Local · waiting (${song.providerCount || 1}/2)` : '📱 Local · ready')
+                          : '📁 Local'}
                     </span>
                   </div>
                 </div>

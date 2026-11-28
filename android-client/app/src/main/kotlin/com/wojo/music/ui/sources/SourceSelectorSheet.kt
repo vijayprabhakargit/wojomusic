@@ -28,9 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
+import com.wojo.music.protocol.Fingerprint
+import com.wojo.music.protocol.LocalFileStore
 import com.wojo.music.protocol.SocketClient
 import com.wojo.music.protocol.Song
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val MAX_SIZE_MB = 100
 
@@ -128,6 +132,53 @@ fun SourceSelectorSheet(
         }
     }
 
+    val localPlayLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val contentResolver = context.contentResolver
+        val size = try {
+            contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        } catch (e: Exception) {
+            -1L
+        }
+        val fileName = queryDisplayName(contentResolver, uri)
+            ?: uri.lastPathSegment?.substringAfterLast('/')
+            ?: "audio_file"
+        busy = true
+        scope.launch {
+            // Fingerprinting reads a couple of MB — do it off the main thread.
+            val mediaKey = withContext(Dispatchers.IO) { Fingerprint.of(context, uri) }
+            if (mediaKey == null) {
+                busy = false
+                showStatus("Could not read that file", true)
+                return@launch
+            }
+            LocalFileStore.put(mediaKey, uri)
+            val title = fileName.substringBeforeLast('.').replace('_', ' ')
+            socket.provideLocalFile(
+                mediaKey = mediaKey,
+                fileName = fileName,
+                size = if (size > 0) size else 0L,
+                duration = 0f,
+                title = title
+            ) { result ->
+                scope.launch {
+                    busy = false
+                    if (result.success) {
+                        if (result.ready) {
+                            showStatus("\"$fileName\" matched — ready to play!", false)
+                        } else {
+                            showStatus("\"$fileName\" is on hold. Ask your friend to select the same file.", false)
+                        }
+                    } else {
+                        showStatus(result.error ?: "Failed to add local file", true)
+                    }
+                }
+            }
+        }
+    }
+
     fun addGDrive() {
         val url = gdriveUrl.trim()
         if (url.isEmpty()) {
@@ -213,9 +264,10 @@ fun SourceSelectorSheet(
 
         // Tabs
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SourceTab("📂 Device", tab == "local", Modifier.weight(1f)) { tab = "local"; status = null }
+            SourceTab("📂 Upload", tab == "local", Modifier.weight(1f)) { tab = "local"; status = null }
+            SourceTab("📱 Local", tab == "localplay", Modifier.weight(1f)) { tab = "localplay"; status = null }
             SourceTab("🌐 Drive", tab == "gdrive", Modifier.weight(1f)) { tab = "gdrive"; status = null }
-            SourceTab("🎬 YouTube", tab == "youtube", Modifier.weight(1f)) { tab = "youtube"; status = null }
+            SourceTab("🎬 YT", tab == "youtube", Modifier.weight(1f)) { tab = "youtube"; status = null }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -247,6 +299,39 @@ fun SourceSelectorSheet(
                             Text("Tap to browse", color = WojoColors.Accent, fontSize = 14.sp)
                             Text(
                                 "Max ${MAX_SIZE_MB}MB · MP3, WAV, OGG, FLAC, AAC, M4A",
+                                color = WojoColors.TextSecondary,
+                                fontSize = 11.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                "localplay" -> {
+                    Text(
+                        "Play a file that's already on your device — nothing is uploaded. You and your friend each select your own copy; once both match, the server keeps you in sync.",
+                        color = WojoColors.TextSecondary,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(enabled = !busy) { localPlayLauncher.launch(arrayOf("audio/*")) },
+                        shape = RoundedCornerShape(8.dp),
+                        color = WojoColors.DarkBackground.copy(alpha = 0.5f),
+                        border = BorderStroke(2.dp, WojoColors.TextSecondary.copy(alpha = 0.5f))
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(30.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("📱", fontSize = 36.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Tap to select a local file", color = WojoColors.Accent, fontSize = 14.sp)
+                            Text(
+                                "Added on hold until another listener selects the same file",
                                 color = WojoColors.TextSecondary,
                                 fontSize = 11.sp,
                                 textAlign = TextAlign.Center

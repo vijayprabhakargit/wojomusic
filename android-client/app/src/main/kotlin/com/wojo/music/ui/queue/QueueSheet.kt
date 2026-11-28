@@ -154,6 +154,9 @@ private fun QueueItem(
                         when (song.source) {
                             "gdrive" -> "☁ Drive"
                             "youtube" -> "🎬 YouTube"
+                            "local-device" -> if (song.held == true)
+                                "📱 Local · waiting (${song.providerCount ?: 1}/2)"
+                            else "📱 Local · ready"
                             else -> "📁 Local"
                         },
                         color = WojoColors.TextSecondary,

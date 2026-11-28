@@ -230,6 +230,13 @@ export function useSocket(roomId = null) {
       });
     }, [roomIdState]);
 
+    // Local Play — register this device's local copy of a file (no upload).
+    const provideLocalFile = useCallback((payload) => {
+      return new Promise((resolve) => {
+        socketRef.current.emit('local:provide', { roomId: roomIdState, ...payload }, resolve);
+      });
+    }, [roomIdState]);
+
     return {
     isConnected,
     socket: socketRef.current,
@@ -255,6 +262,7 @@ export function useSocket(roomId = null) {
         syncPosition,
         sendMessage,
                 uploadFile,
-                addYoutube
+                addYoutube,
+                provideLocalFile
               };
 }

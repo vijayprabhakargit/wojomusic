@@ -30,7 +30,10 @@ data class Song(
     @SerialName("isReady") val isReady: Boolean? = null,
     @SerialName("filePath") val filePath: String? = null,
     @SerialName("isDownloading") val isDownloading: Boolean? = null,
-    @SerialName("downloadFailed") val downloadFailed: Boolean? = null
+    @SerialName("downloadFailed") val downloadFailed: Boolean? = null,
+    @SerialName("mediaKey") val mediaKey: String? = null,      // Local Play fingerprint
+    @SerialName("held") val held: Boolean? = null,             // Local Play: waiting for a match
+    @SerialName("providerCount") val providerCount: Int? = null
 )
 
 @Serializable
@@ -120,6 +123,25 @@ data class JoinRoomPayload(
 @Serializable
 data class RoomIdPayload(
     @SerialName("roomId") val roomId: String
+)
+
+@Serializable
+data class LocalProvidePayload(
+    @SerialName("roomId") val roomId: String,
+    @SerialName("mediaKey") val mediaKey: String,
+    @SerialName("fileName") val fileName: String = "",
+    val size: Long = 0L,
+    val duration: Float = 0f,
+    val title: String = ""
+)
+
+@Serializable
+data class LocalProvideResult(
+    val success: Boolean = false,
+    val error: String? = null,
+    @SerialName("queueItem") val queueItem: Song? = null,
+    val ready: Boolean = false,
+    @SerialName("providerCount") val providerCount: Int = 0
 )
 
 @Serializable

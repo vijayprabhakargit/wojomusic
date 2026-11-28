@@ -304,6 +304,11 @@ io.on('connection', (socket) => {
       io.to(roomId).emit('participants:update', roomManager.getParticipants(roomId));
       io.to(roomId).emit('chat:system', `${participant.name} left the room`);
 
+      // Drop this user's local-file registrations (may put items back on hold).
+      if (roomManager.removeLocalProvider(roomId, participant.userId || participant.id)) {
+        io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
+      }
+
       // If admin left, promote the next moderator or admin
       if (wasAdmin) {
         const participants = roomManager.getParticipants(roomId);
@@ -324,6 +329,29 @@ io.on('connection', (socket) => {
       }
     }
   }
+
+  // ---- LOCAL PLAY (no upload; each peer plays their own copy) ----
+
+  socket.on('local:provide', ({ roomId, mediaKey, fileName, size, duration, title }, callback) => {
+    try {
+      const participant = roomManager.getParticipant(roomId, socket.id);
+      if (!participant) return callback && callback({ success: false, error: 'Not in a room' });
+      const room = roomManager.getRoom(roomId);
+      if (!room) return callback && callback({ success: false, error: 'Room not found' });
+
+      const item = roomManager.provideLocalFile(roomId, participant, { mediaKey, fileName, size, duration, title });
+      io.to(roomId).emit('queue:updated', roomManager.getQueue(roomId));
+
+      if (item.held) {
+        io.to(roomId).emit('chat:system', `${participant.name} provided a local file — waiting for another listener to select the same file`);
+      } else {
+        io.to(roomId).emit('chat:system', `Local file matched — "${item.title}" is ready to play`);
+      }
+      if (callback) callback({ success: true, queueItem: item, ready: !item.held, providerCount: item.providerCount });
+    } catch (err) {
+      if (callback) callback({ success: false, error: err.message });
+    }
+  });
 
   // ---- FILE UPLOAD (Local) ----
 
@@ -745,6 +773,17 @@ io.on('connection', (socket) => {
               io.to(roomId).emit('chat:system', `Failed to load "${song.title}" from Google Drive`);
               playNext(roomId);
             });
+        } else if (song.source === 'local-device') {
+          // Local Play: each peer plays its OWN local copy; the server only
+          // syncs play/pause/seek. A held item (fewer than two matching
+          // providers) isn't playable yet — skip it.
+          if (song.held) {
+            io.to(roomId).emit('chat:system', `"${song.title}" is waiting for another listener to select the same file`);
+            playNext(roomId);
+            return;
+          }
+          song.streamUrl = null; // resolved client-side from the local file
+          processSong();
         } else if (song.source === 'youtube' && song.videoId) {
           // Start the room immediately via the client-side YouTube IFrame — the
           // videoId is all the player needs. Resolving the server-side audio

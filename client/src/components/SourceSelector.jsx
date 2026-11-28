@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
+import { fingerprintFile } from '../utils/fingerprint';
+import { setLocalFile } from '../utils/localFiles';
 
 export default function SourceSelector({ socket, onClose, queue }) {
-  const [tab, setTab] = useState('local'); // 'local' | 'gdrive' | 'youtube'
+  const [tab, setTab] = useState('local'); // 'local' | 'localplay' | 'gdrive' | 'youtube'
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
   const [filePercent, setFilePercent] = useState(0);
@@ -9,9 +11,11 @@ export default function SourceSelector({ socket, onClose, queue }) {
   const [gdriveUrl, setGdriveUrl] = useState('');
   const [addingYoutube, setAddingYoutube] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [addingLocalPlay, setAddingLocalPlay] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const fileInputRef = useRef(null);
+  const localPlayInputRef = useRef(null);
 
   const MAX_SIZE_MB = 100;
 
@@ -76,6 +80,39 @@ export default function SourceSelector({ socket, onClose, queue }) {
     e.target.value = '';
     setUploading(false);
     setFilePercent(0);
+  };
+
+  const handleLocalPlaySelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setSuccess('');
+    setAddingLocalPlay(true);
+    try {
+      const mediaKey = await fingerprintFile(file);
+      setLocalFile(mediaKey, file);
+      const result = await socket.provideLocalFile({
+        mediaKey,
+        fileName: file.name,
+        size: file.size,
+        duration: 0,
+        title: file.name.replace(/\.[^/.]+$/, '').replace(/[_]/g, ' '),
+      });
+      if (result.success) {
+        if (result.ready) {
+          setSuccess(`"${file.name}" matched — ready to play!`);
+        } else {
+          setSuccess(`"${file.name}" is on hold. Ask your friend to select the same file.`);
+        }
+      } else {
+        setError(result.error || 'Failed to add local file');
+      }
+    } catch (err) {
+      setError(`Error: ${err.message}`);
+    } finally {
+      setAddingLocalPlay(false);
+      e.target.value = '';
+    }
   };
 
   const handleGDriveAdd = async () => {
@@ -218,7 +255,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
           textAlign: 'center',
           marginBottom: '15px',
           padding: '6px',
-          background: 'rgba(192,160,96,0.1)',
+          background: 'rgba(var(--accent-rgb),0.1)',
           borderRadius: '4px',
           fontSize: '12px',
           color: 'var(--text-secondary)',
@@ -238,6 +275,13 @@ export default function SourceSelector({ socket, onClose, queue }) {
             onClick={() => { setTab('local'); setError(''); setSuccess(''); }}
           >
             📂 From My Device
+          </button>
+          <button
+            className={`walkman-btn ${tab === 'localplay' ? 'primary' : ''}`}
+            style={{ flex: 1, fontSize: '12px' }}
+            onClick={() => { setTab('localplay'); setError(''); setSuccess(''); }}
+          >
+            📱 Local Play
           </button>
           <button
                       className={`walkman-btn ${tab === 'gdrive' ? 'primary' : ''}`}
@@ -317,7 +361,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
                                     <div style={{
                                       width: '100%',
                                       height: '4px',
-                                      background: 'rgba(192,160,96,0.2)',
+                                      background: 'rgba(var(--accent-rgb),0.2)',
                                       borderRadius: '2px',
                                       overflow: 'hidden',
                                     }}>
@@ -376,6 +420,54 @@ export default function SourceSelector({ socket, onClose, queue }) {
                     >
                       {addingGDrive ? 'Adding...' : '➕ Add to Queue'}
                     </button>
+                  </div>
+                ) : tab === 'localplay' ? (
+                  <div>
+                    <p style={{
+                      fontSize: '13px',
+                      color: 'var(--text-secondary)',
+                      marginBottom: '15px',
+                    }}>
+                      Play a file that's already on <strong>your</strong> device — nothing is uploaded. You and your friend each select your own copy; once both match, the server keeps you in sync.
+                    </p>
+
+                    <div
+                      style={{
+                        border: '2px dashed #555',
+                        borderRadius: '8px',
+                        padding: '30px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => localPlayInputRef.current?.click()}
+                    >
+                      <div style={{ fontSize: '36px', marginBottom: '10px' }}>📱</div>
+                      <div style={{ fontSize: '14px', color: 'var(--accent)', marginBottom: '5px' }}>
+                        Select a local audio file
+                      </div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                        Added on hold until another listener selects the same file
+                      </div>
+                    </div>
+
+                    <input
+                      ref={localPlayInputRef}
+                      type="file"
+                      accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.webm,audio/*"
+                      onChange={handleLocalPlaySelect}
+                      style={{ display: 'none' }}
+                    />
+
+                    {addingLocalPlay && (
+                      <div style={{
+                        marginTop: '15px',
+                        textAlign: 'center',
+                        color: 'var(--text-secondary)',
+                        fontSize: '13px',
+                      }}>
+                        ⏳ Fingerprinting file…
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div>

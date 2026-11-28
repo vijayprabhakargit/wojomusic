@@ -12,6 +12,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.wojo.music.protocol.LocalFileStore
 import com.wojo.music.protocol.Song
 import com.wojo.music.protocol.SocketClient
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -95,6 +96,11 @@ class ExoPlayerManager @Inject constructor(
 
     /** Server-relative URL for non-YouTube songs (local uploads, Drive). */
     fun resolveUrl(song: Song): String? {
+        // Local Play: play this device's own copy of the file.
+        if (song.source == "local-device") {
+            return LocalFileStore.get(song.mediaKey)?.toString()
+        }
+
         val base = socket.baseUrl.trimEnd('/')
 
         val stream = song.streamUrl

@@ -242,6 +242,78 @@ class RoomManager {
       return room.queue.filter(s => s.source === 'youtube').length;
     }
 
+    /**
+     * Register a participant's local copy for "Local Play" (no upload).
+     *
+     * Items are keyed by `mediaKey` (a client-computed fingerprint of the file),
+     * so two people who pick the SAME file land on ONE queue item instead of
+     * duplicates. The item stays HELD until at least two distinct participants
+     * have provided a matching file; only then is it playable (and the server
+     * syncs play/pause/seek across the peers, each playing their own local copy).
+     */
+    provideLocalFile(roomId, participant, { mediaKey, fileName, size, duration, title }) {
+      const room = this.rooms.get(roomId);
+      if (!room) throw new Error('Room not found');
+      if (!mediaKey) throw new Error('Missing media key');
+
+      let item = room.queue.find(s => s.source === 'local-device' && s.mediaKey === mediaKey);
+      if (!item) {
+        item = {
+          id: uuidv4(),
+          title: String(title || fileName || 'Local track').slice(0, 100),
+          fileName: fileName || '',
+          url: '',
+          filePath: null,
+          fileType: '',
+          duration: duration || 0,
+          size: size || 0,
+          addedBy: participant.name,
+          addedById: participant.id,
+          addedAt: Date.now(),
+          source: 'local-device', // played from each peer's own local copy
+          mediaKey,
+          providers: {},          // providerId (userId|socketId) -> display name
+          providerCount: 0,
+          held: true,
+          lastPlayedAt: null
+        };
+        room.queue.push(item);
+      }
+
+      const providerId = participant.userId || participant.id;
+      item.providers[providerId] = participant.name;
+      item.providerCount = Object.keys(item.providers).length;
+      item.held = item.providerCount < 2;
+      return item;
+    }
+
+    /**
+     * Remove a participant's local-file registrations (on leave). Items that
+     * drop below two providers go back on hold; items with zero providers are
+     * removed (unless they're the song currently playing).
+     */
+    removeLocalProvider(roomId, providerId) {
+      const room = this.rooms.get(roomId);
+      if (!room || !providerId) return false;
+      let changed = false;
+      const currentId = room.playerState.currentSong?.id;
+
+      for (let i = room.queue.length - 1; i >= 0; i--) {
+        const item = room.queue[i];
+        if (item.source !== 'local-device' || !item.providers || !item.providers[providerId]) continue;
+        delete item.providers[providerId];
+        item.providerCount = Object.keys(item.providers).length;
+        item.held = item.providerCount < 2;
+        changed = true;
+
+        if (item.providerCount === 0 && item.id !== currentId) {
+          room.queue.splice(i, 1);
+          if (room.playerState.currentIndex > i) room.playerState.currentIndex--;
+        }
+      }
+      return changed;
+    }
+
   reorderQueue(roomId, fromIndex, toIndex) {
     const room = this.rooms.get(roomId);
     if (!room) return false;
