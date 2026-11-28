@@ -7,16 +7,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -31,10 +29,15 @@ private val BLUR_OK = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
  * 1px light border and a top sheen — the Android counterpart of the web `.aero`.
  *
  * Compose cannot blur the *backdrop*, so the card blurs its own copy of the
- * scenery instead: heavy blur leaves only soft colour, which is exactly what
- * makes the reference cards read as frosted glass. Below API 31 (where
- * `Modifier.blur` does nothing) soft gradients stand in so the card still reads
- * as glass rather than a sharp little landscape.
+ * scenery instead: heavy blur leaves only soft colour, which is what makes the
+ * surfaces read as frosted glass. Below API 31 (where `Modifier.blur` does
+ * nothing) soft gradients stand in so a card never shows a sharp little
+ * landscape.
+ *
+ * IMPORTANT (layout): the [content] is the only child that participates in
+ * sizing; every decoration uses `matchParentSize()` so it follows the content.
+ * If everything used `matchParentSize()` the box would measure to zero height
+ * and clip all of its content away.
  */
 @Composable
 fun WojoGlass(
@@ -79,18 +82,21 @@ fun WojoGlass(
         Box(Modifier.matchParentSize().background(palette.bg.copy(alpha = tint)))
 
         // 3. Top sheen
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.5f)
-                .align(Alignment.TopCenter)
-                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.Transparent)))
-        )
+        Canvas(Modifier.matchParentSize()) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.09f), Color.Transparent),
+                    startY = 0f,
+                    endY = size.height * 0.5f
+                ),
+                size = Size(size.width, size.height * 0.5f)
+            )
+        }
 
         // 4. Hairline border
         Box(Modifier.matchParentSize().border(1.dp, WojoColors.GlassBorder, shape))
 
-        // 5. Content
-        Box(Modifier.matchParentSize().padding(contentPadding), content = content)
+        // 5. Content — the only child that drives the measured size.
+        Box(Modifier.padding(contentPadding), content = content)
     }
 }
