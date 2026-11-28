@@ -535,6 +535,38 @@ clients, which play via the YouTube IFrame and never need that URL.
   arrives in ~5ms (was blocked for the full extraction), and the stream URL is
   published later in the background. Web build + lint clean.
 
+## Section 19 - Stable user identity (leave and return as the same user)
+
+**Problem:** leaving and rejoining a room showed the user as "V (1)" and lost
+their role. Participants were keyed only by `socket.id` (which changes on every
+connection) and names were de-duplicated globally, so a returning user collided
+with their own lingering session and was treated as a new person. There was no
+way to recognize "the same user", and the admin/owner could not reclaim their
+role.
+
+**Fix:** a stable, client-generated identity that survives leaving/rejoining.
+- [x] **19.1** Client: generate a persistent `userId` (uuid) once —
+  `localStorage['wojo:userId']` (web) and SharedPreferences (Android). Android's
+  `SessionStore.clear()` now clears only the room membership, never the `userId`.
+- [x] **19.2** Server: `addParticipant(roomId, socketId, { name, role, userId })`
+  now (a) removes any existing participant with the same `socketId` (no
+  duplicate-socket ghosts), and (b) if a participant with the same `userId`
+  exists, treats the join as a **reconnect** — adopts the new socket and keeps
+  their role — instead of creating "V (1)".
+- [x] **19.3** Server: name de-duplication now runs only against OTHER
+  identities, so a returning user never collides with their own session.
+- [x] **19.4** Server: the room remembers `ownerId`; on return the owner always
+  gets `admin` back, and any interim admin is demoted to `moderator`.
+- [x] **19.5** Both clients send `userId` on `room:create`/`room:join`; the web
+  landing prefills the last-used name (`wojo:userName`). `room:create`/`room:join`
+  now guard a missing ack callback (prevents a server crash on bad input).
+- [x] **19.6** Verified: integration test (13/13) — creator is admin, reconnect
+  keeps name "V" + admin (no duplicate), a DIFFERENT identity still gets "V (1)",
+  owner leaves → W promoted → owner returns and reclaims admin (W demoted to
+  moderator). Web build + lint clean; Android `:app:compileDebugKotlin` BUILD
+  SUCCESSFUL.
+
+
 
 
 

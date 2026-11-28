@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 
 export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
   const [tab, setTab] = useState('create'); // 'create' | 'join'
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => {
+    try { return localStorage.getItem('wojo:userName') || ''; } catch { return ''; }
+  });
   const [role, setRole] = useState('moderator');
   const [roomIdInput, setRoomIdInput] = useState('');
   const [joinRole, setJoinRole] = useState('listener');
@@ -19,6 +21,7 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
     const result = await socket.createRoom(name.trim(), role);
     setLoading(false);
     if (result.success) {
+      try { localStorage.setItem('wojo:userName', name.trim()); } catch { /* ignore */ }
       onRoomCreated(result.roomId);
     } else {
       setError(result.error || 'Failed to create room');
@@ -39,6 +42,7 @@ export default function Landing({ socket, onRoomCreated, onRoomJoined }) {
     const result = await socket.joinRoom(roomIdInput.trim(), name.trim(), joinRole);
     setLoading(false);
     if (result.success) {
+      try { localStorage.setItem('wojo:userName', name.trim()); } catch { /* ignore */ }
       onRoomJoined(result.roomId);
     } else {
       setError(result.error || 'Failed to join room');

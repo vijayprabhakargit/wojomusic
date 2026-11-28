@@ -17,6 +17,20 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
 
     data class Session(val roomId: String, val name: String, val role: String)
 
+    /**
+     * Stable per-install identity. Generated once and kept for the life of the
+     * install so leaving and rejoining a room restores the same user (name +
+     * role) instead of being treated as a new person ("V (1)"). Never cleared
+     * by [clear] — only a full app-data wipe resets it.
+     */
+    fun userId(): String {
+        val existing = prefs.getString("userId", null)
+        if (existing != null) return existing
+        val id = java.util.UUID.randomUUID().toString()
+        prefs.edit().putString("userId", id).apply()
+        return id
+    }
+
     fun save(roomId: String, name: String, role: String) {
         prefs.edit()
             .putString("roomId", roomId)
@@ -33,6 +47,7 @@ class SessionStore @Inject constructor(@ApplicationContext context: Context) {
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        // Only the room membership — keep the stable userId.
+        prefs.edit().remove("roomId").remove("name").remove("role").apply()
     }
 }

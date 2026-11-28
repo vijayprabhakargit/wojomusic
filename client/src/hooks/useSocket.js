@@ -3,8 +3,27 @@ import { io } from 'socket.io-client';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '';
 
+// Stable per-browser identity so leaving and rejoining a room keeps the same
+// user (name + role) instead of being treated as a brand-new person ("V (1)").
+const USER_ID_KEY = 'wojo:userId';
+function getOrCreateUserId() {
+  try {
+    let id = localStorage.getItem(USER_ID_KEY);
+    if (!id) {
+      id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'u-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(USER_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 export function useSocket(roomId = null) {
   const socketRef = useRef(null);
+  const userIdRef = useRef(getOrCreateUserId());
   const [isConnected, setIsConnected] = useState(false);
   const [playerState, setPlayerState] = useState(null);
   const [queue, setQueue] = useState([]);
@@ -91,13 +110,13 @@ export function useSocket(roomId = null) {
   // Room actions
   const createRoom = useCallback((name, role) => {
     return new Promise((resolve) => {
-      socketRef.current.emit('room:create', { name, role }, resolve);
+      socketRef.current.emit('room:create', { name, role, userId: userIdRef.current }, resolve);
     });
   }, []);
 
   const joinRoom = useCallback((roomId, name, role) => {
     return new Promise((resolve) => {
-      socketRef.current.emit('room:join', { roomId: roomId.toUpperCase(), name, role }, resolve);
+      socketRef.current.emit('room:join', { roomId: roomId.toUpperCase(), name, role, userId: userIdRef.current }, resolve);
     });
   }, []);
 

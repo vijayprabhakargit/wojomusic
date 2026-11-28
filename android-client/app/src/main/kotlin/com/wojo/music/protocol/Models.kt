@@ -105,14 +105,16 @@ data class UploadedFile(
 @Serializable
 data class CreateRoomPayload(
     val name: String,
-    val role: String
+    val role: String,
+    @SerialName("userId") val userId: String = ""
 )
 
 @Serializable
 data class JoinRoomPayload(
     @SerialName("roomId") val roomId: String,
     val name: String,
-    val role: String
+    val role: String,
+    @SerialName("userId") val userId: String = ""
 )
 
 @Serializable

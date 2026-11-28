@@ -225,10 +225,11 @@ io.on('connection', (socket) => {
 
   // ---- ROOM MANAGEMENT ----
 
-  socket.on('room:create', ({ name, role = 'admin' }, callback) => {
+  socket.on('room:create', ({ name, role = 'admin', userId = null }, callback) => {
     try {
       const room = roomManager.createRoom();
-      const participant = roomManager.addParticipant(room.id, socket.id, { name, role });
+      const { participant } = roomManager.addParticipant(room.id, socket.id, { name, role, userId });
+      roomManager.setOwner(room.id, participant.userId);
       socket.join(room.id);
       socket.emit('room:joined', {
         roomId: room.id,
@@ -238,18 +239,27 @@ io.on('connection', (socket) => {
         playerState: roomManager.getPlayerState(room.id)
       });
       io.to(room.id).emit('participants:update', roomManager.getParticipants(room.id));
-      callback({ success: true, roomId: room.id });
+      if (callback) callback({ success: true, roomId: room.id });
     } catch (err) {
-      callback({ success: false, error: err.message });
+      if (callback) callback({ success: false, error: err.message });
     }
   });
 
-  socket.on('room:join', ({ roomId, name, role = 'listener' }, callback) => {
+  socket.on('room:join', ({ roomId, name, role = 'listener', userId = null }, callback) => {
     try {
       const room = roomManager.getRoom(roomId);
       if (!room) return callback({ success: false, error: 'Room not found' });
-      
-      const participant = roomManager.addParticipant(roomId, socket.id, { name, role });
+
+      const { participant, reconnected } = roomManager.addParticipant(roomId, socket.id, { name, role, userId });
+
+      // The room owner always returns as admin; demote any interim admin so the
+      // hierarchy is restored rather than duplicated.
+      if (room.ownerId && participant.userId === room.ownerId && participant.role !== 'admin') {
+        const interim = room.participants.find(p => p.role === 'admin' && p.id !== participant.id);
+        if (interim) roomManager.updateParticipantRole(roomId, interim.id, 'moderator');
+        roomManager.updateParticipantRole(roomId, participant.id, 'admin');
+      }
+
       socket.join(roomId);
       socket.emit('room:joined', {
         roomId,
@@ -259,10 +269,12 @@ io.on('connection', (socket) => {
         playerState: roomManager.getPlayerState(roomId)
       });
       io.to(roomId).emit('participants:update', roomManager.getParticipants(roomId));
-      io.to(roomId).emit('chat:system', `${name} joined the room`);
-      callback({ success: true, roomId });
+      io.to(roomId).emit('chat:system', reconnected
+        ? `${participant.name} reconnected`
+        : `${participant.name} joined the room`);
+      if (callback) callback({ success: true, roomId });
     } catch (err) {
-      callback({ success: false, error: err.message });
+      if (callback) callback({ success: false, error: err.message });
     }
   });
 
@@ -278,7 +290,7 @@ io.on('connection', (socket) => {
   });
 
   function handleLeave(roomId) {
-    const participant = roomManager.getParticipantBySocketId(socket.id);
+    const participant = roomManager.getParticipant(roomId, socket.id);
     if (!participant) return;
     
     const room = roomManager.getRoom(roomId);

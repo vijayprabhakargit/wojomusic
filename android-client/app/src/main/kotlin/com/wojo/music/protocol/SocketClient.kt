@@ -222,14 +222,14 @@ class SocketClient(
 
     // ── Room actions ──
 
-    fun createRoom(name: String, role: String, callback: ((CreateRoomResult) -> Unit)? = null) {
+    fun createRoom(name: String, role: String, userId: String = "", callback: ((CreateRoomResult) -> Unit)? = null) {
         val ack = callback?.let { ackCallback<CreateRoomResult>(it) }
-        socket.emit("room:create", json.encodeToJson(CreateRoomPayload(name, role)), ack)
+        socket.emit("room:create", json.encodeToJson(CreateRoomPayload(name, role, userId)), ack)
     }
 
-    fun joinRoom(roomId: String, name: String, role: String, callback: ((JoinRoomResult) -> Unit)? = null) {
+    fun joinRoom(roomId: String, name: String, role: String, userId: String = "", callback: ((JoinRoomResult) -> Unit)? = null) {
         val ack = callback?.let { ackCallback<JoinRoomResult>(it) }
-        socket.emit("room:join", json.encodeToJson(JoinRoomPayload(roomId.uppercase(), name, role)), ack)
+        socket.emit("room:join", json.encodeToJson(JoinRoomPayload(roomId.uppercase(), name, role, userId)), ack)
     }
 
     fun leaveRoom() {

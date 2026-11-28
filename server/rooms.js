@@ -11,6 +11,7 @@ class RoomManager {
     const roomId = this.generateRoomId();
     const room = {
       id: roomId,
+      ownerId: null, // stable userId of the creator (reclaims admin on return)
       participants: [],
       queue: [],
       playerState: {
@@ -34,9 +35,38 @@ class RoomManager {
     this.rooms.delete(roomId);
   }
 
-  addParticipant(roomId, socketId, { name, role = 'listener' }) {
+  /**
+   * Add (or re-attach) a participant.
+   *
+   * Identity: clients send a stable `userId` (persisted locally) that survives
+   * leaving/rejoining. If a participant with the same `userId` is already in the
+   * room we treat this as a RE-ATTACH: we move them to the new socket and keep
+   * their role (so a returning admin is still admin), instead of creating a
+   * duplicate "V (1)".
+   *
+   * @returns {{ participant: object, reconnected: boolean }}
+   */
+  addParticipant(roomId, socketId, { name, role = 'listener', userId = null }) {
     const room = this.rooms.get(roomId);
     if (!room) throw new Error('Room not found');
+
+    const displayName = String(name || 'Guest').slice(0, 30);
+
+    // Never let one socket occupy the room twice (e.g. rejoin before the old
+    // connection's leave was processed).
+    const dupIndex = room.participants.findIndex(p => p.id === socketId);
+    if (dupIndex !== -1) room.participants.splice(dupIndex, 1);
+
+    // Returning user: restore identity + role, adopt the new socket.
+    if (userId) {
+      const existing = room.participants.find(p => p.userId === userId);
+      if (existing) {
+        existing.id = socketId;
+        if (displayName.trim()) existing.name = displayName;
+        existing.reconnectedAt = Date.now();
+        return { participant: existing, reconnected: true };
+      }
+    }
 
     // Validate role
     const validRoles = ['admin', 'moderator', 'listener'];
@@ -47,21 +77,36 @@ class RoomManager {
 
     const participant = {
       id: socketId,
-      name: name.slice(0, 30), // Limit name length
+      userId: userId || null,
+      name: displayName,
       role,
       joinedAt: Date.now()
     };
 
-    // Check for duplicate names - add suffix if needed
-    const existingNames = room.participants.map(p => p.name);
-    if (existingNames.includes(name)) {
+    // Deduplicate names only against OTHER identities, so a returning user can
+    // never collide with their own lingering session.
+    const takenNames = room.participants
+      .filter(p => !userId || p.userId !== userId)
+      .map(p => p.name);
+    if (takenNames.includes(participant.name)) {
       let counter = 1;
-      while (existingNames.includes(`${name} (${counter})`)) counter++;
-      participant.name = `${name} (${counter})`;
+      while (takenNames.includes(`${participant.name} (${counter})`)) counter++;
+      participant.name = `${participant.name} (${counter})`;
     }
 
     room.participants.push(participant);
-    return participant;
+    return { participant, reconnected: false };
+  }
+
+  setOwner(roomId, userId) {
+    const room = this.rooms.get(roomId);
+    if (room) room.ownerId = userId || null;
+  }
+
+  getParticipant(roomId, socketId) {
+    const room = this.rooms.get(roomId);
+    if (!room) return null;
+    return room.participants.find(p => p.id === socketId) || null;
   }
 
   removeParticipant(roomId, socketId) {

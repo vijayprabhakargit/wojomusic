@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
                         if (saved != null) {
                             socket.connectionState.first { it == ConnectionState.CONNECTED }
                             if (socket.roomId.value == null) {
-                                socket.joinRoom(saved.roomId, saved.name, saved.role) { result ->
+                                socket.joinRoom(saved.roomId, saved.name, saved.role, sessionStore.userId()) { result ->
                                     if (!result.success) {
                                         sessionStore.clear()
                                         launch {

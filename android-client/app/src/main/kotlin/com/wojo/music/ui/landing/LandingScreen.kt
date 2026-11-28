@@ -98,7 +98,7 @@ class LandingViewModel @Inject constructor(
         }
         _loading.value = true
         _error.value = null
-        socket.createRoom(name.trim(), role) { result ->
+        socket.createRoom(name.trim(), role, sessionStore.userId()) { result ->
             _loading.value = false
             if (result.success && result.roomId != null) {
                 sessionStore.save(result.roomId, name.trim(), role)
@@ -116,7 +116,7 @@ class LandingViewModel @Inject constructor(
         }
         _loading.value = true
         _error.value = null
-        socket.joinRoom(roomId.trim(), name.trim(), role) { result ->
+        socket.joinRoom(roomId.trim(), name.trim(), role, sessionStore.userId()) { result ->
             _loading.value = false
             if (result.success) {
                 val joined = socket.roomId.value ?: roomId.trim().uppercase()
