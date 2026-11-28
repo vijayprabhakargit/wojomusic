@@ -242,6 +242,8 @@ Warm, minimal, tinted. Shared across web and Android so both clients match.
 - Web: `client/src/index.css` tokens + component classes (`.card`, `.btn`, `.input`, `.segmented`, `.chip`, `.art-tile`, `.progress-bar`). Legacy classes (`.cassette-frame`, `.walkman-btn`, `.walkman-input`) are aliased to the new look so older components restyle automatically.
 - Android: `WojoColors.kt` (palette + `darkColorScheme` + `Shapes`) applied via `WojoTheme` in `Theme.kt`.
 
+**Themes:** tokens are grouped per theme under `:root[data-theme="..."]` in `index.css` (default `rose-camel`, plus `rose-camel-light`). `client/src/utils/theme.js` (`getTheme`/`setTheme`/`initTheme`) + `main.jsx` apply the saved choice; components only read tokens, so adding a theme is one token block + a `THEMES` entry. Android multi-theme is planned (IMPLEMENTATION_PLAN Section 23).
+
 ## 8. Future Considerations
 
 - **Authentication** - Simple password protection for rooms

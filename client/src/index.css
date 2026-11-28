@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Wojo Music — Design System
-   "Old money" palette: cream / camel-brown / dusty rose / brass, with muted
-   burgundy + sage. Translucent, rounded, softly-lit surfaces (Aero-inspired).
-   Legacy class names (.cassette-frame, .walkman-btn, .walkman-input, ...) are
-   kept as aliases so older components restyle automatically.
+   Wojo Music — Design System + themes
+   Default theme: "Rose & Camel" (old money: cream / camel / dusty rose / brass).
+   Themes are swappable via <html data-theme="...">; each theme only overrides
+   design tokens, so components never change. Add new themes at the bottom.
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-:root {
-  /* Warm dark palette (default) — espresso + cream */
+/* ---------- Theme: Rose & Camel (dark, default) ---------- */
+:root,
+:root[data-theme="rose-camel"] {
   --bg: #1B1714;
   --bg-2: #241E19;
   --bg-3: #2E2620;
@@ -31,8 +31,8 @@
   --burgundy: #8C4A56;
   --cream: #F3EADB;
 
-  --danger: #C1736A;          /* muted terracotta */
-  --success: #8AA277;         /* muted sage */
+  --danger: #C1736A;
+  --success: #8AA277;
   --info: #A7B3C0;
 
   --radius-sm: 10px;
@@ -58,9 +58,37 @@
   --accent-hover: var(--accent-strong);
 }
 
+/* ---------- Theme: Rose & Camel (light) ---------- */
+:root[data-theme="rose-camel-light"] {
+  --bg: #F4EDE1;
+  --bg-2: #FFFFFF;
+  --bg-3: #EBE1D1;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(58, 44, 34, 0.06);
+  --surface-solid: #FFFFFF;
+  --border: rgba(58, 44, 34, 0.14);
+  --border-strong: rgba(58, 44, 34, 0.26);
+  --text-primary: #2B2420;
+  --text-secondary: #6B5D4F;
+  --text-muted: #9A8C7C;
+  --accent: #A96B5F;
+  --accent-rgb: 169, 107, 95;
+  --accent-strong: #8F554B;
+  --accent-ink: #FFFFFF;
+  --brown: #8B6F47;
+  --gold: #B08D57;
+  --burgundy: #7A3B4A;
+  --cream: #F4EDE1;
+  --danger: #A9544B;
+  --success: #6F8759;
+  --shadow: 0 12px 32px rgba(58, 44, 34, 0.14);
+  --shadow-sm: 0 4px 16px rgba(58, 44, 34, 0.10);
+}
+
+/* Auto light: follow the OS when no explicit theme is set */
 @media (prefers-color-scheme: light) {
-  :root {
-    --bg: #F4EDE1;            /* ivory */
+  :root:not([data-theme]) {
+    --bg: #F4EDE1;
     --bg-2: #FFFFFF;
     --bg-3: #EBE1D1;
     --surface: rgba(255, 255, 255, 0.72);
@@ -71,7 +99,7 @@
     --text-primary: #2B2420;
     --text-secondary: #6B5D4F;
     --text-muted: #9A8C7C;
-    --accent: #A96B5F;        /* rosewood */
+    --accent: #A96B5F;
     --accent-rgb: 169, 107, 95;
     --accent-strong: #8F554B;
     --accent-ink: #FFFFFF;
@@ -85,6 +113,21 @@
     --shadow-sm: 0 4px 16px rgba(58, 44, 34, 0.10);
   }
 }
+
+/* ---------- Future themes: add another token block, e.g. ----------
+:root[data-theme="burgundy"] {
+  --accent: #7A3B4A;
+  --accent-rgb: 122, 59, 74;
+  --accent-strong: #63303C;
+  --brown: #A67B5B;
+  --gold: #C2A878;
+  --bg: #1B1714;
+  --bg-2: #241E19;
+  --bg-3: #2E2620;
+  --text-primary: #F3EADB;
+  --text-secondary: #C6B7A4;
+}
+------------------------------------------------------------------- */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 

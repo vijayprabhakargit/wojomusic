@@ -656,6 +656,26 @@ Follow-up polish after the first revamp (the lavender palette didn't land).
 - [x] **22.4** Verified: web `npm run build` + lint clean; Android
   `:app:compileDebugKotlin` BUILD SUCCESSFUL.
 
+## Section 23 - Roadmap: Themes (multi-theme support)
+
+Keep the palette swappable so more themes can be added later (web + Android).
+
+- [x] **23.1** Web foundation: theme tokens now live under `:root[data-theme="..."]`
+  blocks in `index.css` (`rose-camel` default, `rose-camel-light`, plus a
+  commented template for new themes). `client/src/utils/theme.js`
+  (`getTheme`/`applyTheme`/`setTheme`/`initTheme`, persisted in localStorage) and
+  `main.jsx` applies the saved theme on startup. Components never change — only
+  tokens.
+- [ ] **23.2** Web: add a theme picker (landing + room) wired to `setTheme`.
+- [ ] **23.3** Android: make `WojoTheme` take a palette and persist the choice
+  (DataStore/SharedPreferences); add a picker. Mirror the token set in
+  `WojoColors`.
+- [ ] **23.4** Candidate themes: Rose & Camel (default), Rose & Camel Light,
+  Burgundy & Cream, Sage & Brass, Ivory.
+- [ ] **23.5** Note: theme is per-client (local preference), not synced across the
+  room.
+
+
 
 
 
