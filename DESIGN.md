@@ -221,12 +221,13 @@ Controller Client          Server           Other Clients
 
 Warm, minimal, tinted. Shared across web and Android so both clients match.
 
-**Palette** — "old money" (dark default; light variant on web via `prefers-color-scheme`):
-- Background `#1B1714` (espresso) · Surface `#241E19` · Surface variant `#2E2620`
-- Text primary `#F3EADB` (cream) · secondary `#C6B7A4` · muted `#8E8072`
-- Accent `#C99A8C` (dusty rose) · strong `#B37D6E` (rosewood) · ink `#241A16`
-- Camel `#A67B5B` · brass `#C2A878` · burgundy `#8C4A56` · danger `#C1736A` · sage `#8AA277`
-- Light (web): bg `#F4EDE1` (ivory), surface `#FFFFFF`, accent `#A96B5F`, brown `#8B6F47`, text `#2B2420`
+**Palette** — default theme "Sage & Brass" (old money: ivory / sage / brass). Themes are swappable (see below).
+- Background `#191A15` (olive-charcoal) · Surface `#21231B` · Surface variant `#2B2E23`
+- Text primary `#EFEDDF` (ivory) · secondary `#BEBCA8` · muted `#87866F`
+- Accent `#93A97E` (sage) · strong `#77915D` · ink `#171A10`
+- Camel `#A98B5F` · brass `#C6A96B` · burgundy `#8C4A56` · danger `#C1736A`
+- Light (web): bg `#F2EFE4`, surface `#FFFFFF`, accent `#6E8A54`, brown `#8B6F47`, text `#24261C`
+- Alternate theme kept in code: **Rose & Camel** (espresso + cream + dusty rose + camel/brass) — `data-theme="rose-camel"`.
 
 **Logo:** a cute cat with headphones — `client/public/favicon.svg` + `logo.svg` (web) and `ic_cat_headphones.xml` / `ic_launcher_foreground.xml` (Android), used in the landing + room headers and the app icon.
 
@@ -242,7 +243,7 @@ Warm, minimal, tinted. Shared across web and Android so both clients match.
 - Web: `client/src/index.css` tokens + component classes (`.card`, `.btn`, `.input`, `.segmented`, `.chip`, `.art-tile`, `.progress-bar`). Legacy classes (`.cassette-frame`, `.walkman-btn`, `.walkman-input`) are aliased to the new look so older components restyle automatically.
 - Android: `WojoColors.kt` (palette + `darkColorScheme` + `Shapes`) applied via `WojoTheme` in `Theme.kt`.
 
-**Themes:** tokens are grouped per theme under `:root[data-theme="..."]` in `index.css` (default `rose-camel`, plus `rose-camel-light`). `client/src/utils/theme.js` (`getTheme`/`setTheme`/`initTheme`) + `main.jsx` apply the saved choice; components only read tokens, so adding a theme is one token block + a `THEMES` entry. Android multi-theme is planned (IMPLEMENTATION_PLAN Section 23).
+**Themes:** tokens are grouped per theme under `:root[data-theme="..."]` in `index.css` (default `sage-brass`, plus `sage-brass-light`, `rose-camel`, `rose-camel-light`). `client/src/utils/theme.js` (`getTheme`/`setTheme`/`initTheme`) + `main.jsx` apply the saved choice; components only read tokens, so adding a theme is one token block + a `THEMES` entry. Android multi-theme is planned (IMPLEMENTATION_PLAN Section 23).
 
 ## 8. Future Considerations
 

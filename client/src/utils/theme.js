@@ -3,6 +3,8 @@
 // the choice. Add a theme by adding a token block there and an entry here.
 export const THEMES = [
   { id: '', label: 'System', mode: 'auto' },
+  { id: 'sage-brass', label: 'Sage & Brass', mode: 'dark' },
+  { id: 'sage-brass-light', label: 'Sage & Brass (Light)', mode: 'light' },
   { id: 'rose-camel', label: 'Rose & Camel', mode: 'dark' },
   { id: 'rose-camel-light', label: 'Rose & Camel (Light)', mode: 'light' },
 ];

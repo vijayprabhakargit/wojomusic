@@ -7,30 +7,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Wojo Music palette — "old money": cream / camel-brown / dusty rose / brass,
- * with muted burgundy + sage. Mirrors the web design system (client/src/index.css).
+ * Wojo Music palette — default theme "Sage & Brass" (old money: ivory / sage /
+ * brass). Mirrors the web default in client/src/index.css. Multi-theme switching
+ * on Android is planned (IMPLEMENTATION_PLAN Section 23).
  */
 object WojoColors {
-    // Surfaces (warm espresso)
-    val DarkBackground = Color(0xFF1B1714)
-    val DarkSurface = Color(0xFF241E19)
-    val SurfaceVariant = Color(0xFF2E2620)
-    val Border = Color(0x1FF4ECE0)
+    // Surfaces (deep olive-charcoal)
+    val DarkBackground = Color(0xFF191A15)
+    val DarkSurface = Color(0xFF21231B)
+    val SurfaceVariant = Color(0xFF2B2E23)
+    val Border = Color(0x1FEEECE0)
 
     // Accents
-    val Accent = Color(0xFFC99A8C)      // dusty rose
-    val AccentStrong = Color(0xFFB37D6E)
-    val AccentDim = Color(0xFFA66E60)
-    val AccentInk = Color(0xFF241A16)   // text on accent
-    val Brown = Color(0xFFA67B5B)       // camel
-    val Gold = Color(0xFFC2A878)        // brass
+    val Accent = Color(0xFF93A97E)      // sage
+    val AccentStrong = Color(0xFF77915D)
+    val AccentDim = Color(0xFF6E8757)
+    val AccentInk = Color(0xFF171A10)   // text on accent
+    val Brown = Color(0xFFA98B5F)       // camel
+    val Gold = Color(0xFFC6A96B)        // brass
     val Burgundy = Color(0xFF8C4A56)
-    val Cream = Color(0xFFF3EADB)
+    val Cream = Color(0xFFEFEDDF)
 
     // Text
-    val TextPrimary = Color(0xFFF3EADB)
-    val TextSecondary = Color(0xFFC6B7A4)
-    val TextMuted = Color(0xFF8E8072)
+    val TextPrimary = Color(0xFFEFEDDF)
+    val TextSecondary = Color(0xFFBEBCA8)
+    val TextMuted = Color(0xFF87866F)
 
     // Status
     val Danger = Color(0xFFC1736A)

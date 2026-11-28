@@ -675,6 +675,16 @@ Keep the palette swappable so more themes can be added later (web + Android).
 - [ ] **23.5** Note: theme is per-client (local preference), not synced across the
   room.
 
+## Section 24 - Default theme -> Sage & Brass
+
+- [x] **24.1** Set the default theme to **Sage & Brass** (ivory / sage / brass,
+  olive-charcoal base) on web (`:root` default in `index.css`) and Android
+  (`WojoColors`). Light variant = `sage-brass-light` (web).
+- [x] **24.2** Kept **Rose & Camel** in code as a selectable theme
+  (`data-theme="rose-camel"` / `rose-camel-light`), ready for the theme picker in
+  Section 23.
+
+
 
 
 

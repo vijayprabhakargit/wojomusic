@@ -1,35 +1,36 @@
 /* ==========================================================================
    Wojo Music — Design System + themes
-   Default theme: "Rose & Camel" (old money: cream / camel / dusty rose / brass).
+   Default theme: "Sage & Brass" (old money: ivory / sage / brass).
    Themes are swappable via <html data-theme="...">; each theme only overrides
    design tokens, so components never change. Add new themes at the bottom.
    ========================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* ---------- Theme: Rose & Camel (dark, default) ---------- */
+/* ---------- Theme: Sage & Brass (dark, DEFAULT) ---------- */
 :root,
-:root[data-theme="rose-camel"] {
-  --bg: #1B1714;
-  --bg-2: #241E19;
-  --bg-3: #2E2620;
-  --surface: rgba(244, 236, 224, 0.05);
-  --surface-2: rgba(244, 236, 224, 0.08);
-  --surface-solid: #241E19;
-  --border: rgba(244, 236, 224, 0.12);
-  --border-strong: rgba(244, 236, 224, 0.22);
+:root[data-theme="sage-brass"] {
+  --bg: #191A15;
+  --bg-2: #21231B;
+  --bg-3: #2B2E23;
+  --surface: rgba(238, 236, 224, 0.05);
+  --surface-2: rgba(238, 236, 224, 0.08);
+  --surface-solid: #21231B;
+  --border: rgba(238, 236, 224, 0.12);
+  --border-strong: rgba(238, 236, 224, 0.22);
 
-  --text-primary: #F3EADB;
-  --text-secondary: #C6B7A4;
-  --text-muted: #8E8072;
+  --text-primary: #EFEDDF;
+  --text-secondary: #BEBCA8;
+  --text-muted: #87866F;
 
-  --accent: #C99A8C;          /* dusty rose */
-  --accent-rgb: 201, 154, 140;
-  --accent-strong: #B37D6E;   /* rosewood */
-  --accent-ink: #241A16;
-  --brown: #A67B5B;           /* camel */
-  --gold: #C2A878;            /* brass */
+  --accent: #93A97E;          /* sage */
+  --accent-rgb: 147, 169, 126;
+  --accent-strong: #77915D;   /* deeper sage */
+  --accent-ink: #171A10;
+  --brown: #A98B5F;           /* camel */
+  --gold: #C6A96B;            /* brass */
+  --gold-rgb: 198, 169, 107;
   --burgundy: #8C4A56;
-  --cream: #F3EADB;
+  --cream: #EFEDDF;
 
   --danger: #C1736A;
   --success: #8AA277;
@@ -58,6 +59,92 @@
   --accent-hover: var(--accent-strong);
 }
 
+/* ---------- Theme: Sage & Brass (light) ---------- */
+:root[data-theme="sage-brass-light"] {
+  --bg: #F2EFE4;
+  --bg-2: #FFFFFF;
+  --bg-3: #E7E4D5;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(50, 54, 40, 0.06);
+  --surface-solid: #FFFFFF;
+  --border: rgba(50, 54, 40, 0.14);
+  --border-strong: rgba(50, 54, 40, 0.26);
+  --text-primary: #24261C;
+  --text-secondary: #5F6350;
+  --text-muted: #8E907C;
+  --accent: #6E8A54;
+  --accent-rgb: 110, 138, 84;
+  --accent-strong: #587242;
+  --accent-ink: #FFFFFF;
+  --brown: #8B6F47;
+  --gold: #A98B4F;
+  --gold-rgb: 169, 139, 79;
+  --burgundy: #7A3B4A;
+  --cream: #F2EFE4;
+  --danger: #A9544B;
+  --success: #6F8759;
+  --shadow: 0 12px 32px rgba(40, 44, 32, 0.14);
+  --shadow-sm: 0 4px 16px rgba(40, 44, 32, 0.10);
+}
+
+/* Auto light: follow the OS when no explicit theme is set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #F2EFE4;
+    --bg-2: #FFFFFF;
+    --bg-3: #E7E4D5;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-2: rgba(50, 54, 40, 0.06);
+    --surface-solid: #FFFFFF;
+    --border: rgba(50, 54, 40, 0.14);
+    --border-strong: rgba(50, 54, 40, 0.26);
+    --text-primary: #24261C;
+    --text-secondary: #5F6350;
+    --text-muted: #8E907C;
+    --accent: #6E8A54;
+    --accent-rgb: 110, 138, 84;
+    --accent-strong: #587242;
+    --accent-ink: #FFFFFF;
+    --brown: #8B6F47;
+    --gold: #A98B4F;
+    --gold-rgb: 169, 139, 79;
+    --burgundy: #7A3B4A;
+    --cream: #F2EFE4;
+    --danger: #A9544B;
+    --success: #6F8759;
+    --shadow: 0 12px 32px rgba(40, 44, 32, 0.14);
+    --shadow-sm: 0 4px 16px rgba(40, 44, 32, 0.10);
+  }
+}
+
+/* ---------- Theme: Rose & Camel (dark) ---------- */
+:root[data-theme="rose-camel"] {
+  --bg: #1B1714;
+  --bg-2: #241E19;
+  --bg-3: #2E2620;
+  --surface: rgba(244, 236, 224, 0.05);
+  --surface-2: rgba(244, 236, 224, 0.08);
+  --surface-solid: #241E19;
+  --border: rgba(244, 236, 224, 0.12);
+  --border-strong: rgba(244, 236, 224, 0.22);
+  --text-primary: #F3EADB;
+  --text-secondary: #C6B7A4;
+  --text-muted: #8E8072;
+  --accent: #C99A8C;
+  --accent-rgb: 201, 154, 140;
+  --accent-strong: #B37D6E;
+  --accent-ink: #241A16;
+  --brown: #A67B5B;
+  --gold: #C2A878;
+  --gold-rgb: 194, 168, 120;
+  --burgundy: #8C4A56;
+  --cream: #F3EADB;
+  --danger: #C1736A;
+  --success: #8AA277;
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
 /* ---------- Theme: Rose & Camel (light) ---------- */
 :root[data-theme="rose-camel-light"] {
   --bg: #F4EDE1;
@@ -77,41 +164,13 @@
   --accent-ink: #FFFFFF;
   --brown: #8B6F47;
   --gold: #B08D57;
+  --gold-rgb: 176, 141, 87;
   --burgundy: #7A3B4A;
   --cream: #F4EDE1;
   --danger: #A9544B;
   --success: #6F8759;
   --shadow: 0 12px 32px rgba(58, 44, 34, 0.14);
   --shadow-sm: 0 4px 16px rgba(58, 44, 34, 0.10);
-}
-
-/* Auto light: follow the OS when no explicit theme is set */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    --bg: #F4EDE1;
-    --bg-2: #FFFFFF;
-    --bg-3: #EBE1D1;
-    --surface: rgba(255, 255, 255, 0.72);
-    --surface-2: rgba(58, 44, 34, 0.06);
-    --surface-solid: #FFFFFF;
-    --border: rgba(58, 44, 34, 0.14);
-    --border-strong: rgba(58, 44, 34, 0.26);
-    --text-primary: #2B2420;
-    --text-secondary: #6B5D4F;
-    --text-muted: #9A8C7C;
-    --accent: #A96B5F;
-    --accent-rgb: 169, 107, 95;
-    --accent-strong: #8F554B;
-    --accent-ink: #FFFFFF;
-    --brown: #8B6F47;
-    --gold: #B08D57;
-    --burgundy: #7A3B4A;
-    --cream: #F4EDE1;
-    --danger: #A9544B;
-    --success: #6F8759;
-    --shadow: 0 12px 32px rgba(58, 44, 34, 0.14);
-    --shadow-sm: 0 4px 16px rgba(58, 44, 34, 0.10);
-  }
 }
 
 /* ---------- Future themes: add another token block, e.g. ----------
@@ -121,6 +180,7 @@
   --accent-strong: #63303C;
   --brown: #A67B5B;
   --gold: #C2A878;
+  --gold-rgb: 194, 168, 120;
   --bg: #1B1714;
   --bg-2: #241E19;
   --bg-3: #2E2620;
@@ -135,7 +195,7 @@ body {
   font-family: var(--font);
   background:
     radial-gradient(1200px 620px at 12% -12%, rgba(var(--accent-rgb), 0.16), transparent 60%),
-    radial-gradient(900px 520px at 102% -4%, rgba(166, 123, 91, 0.14), transparent 55%),
+    radial-gradient(900px 520px at 102% -4%, rgba(var(--gold-rgb), 0.12), transparent 55%),
     var(--bg);
   background-attachment: fixed;
   color: var(--text-primary);
@@ -317,7 +377,7 @@ body {
   letter-spacing: .6px;
 }
 .role-badge.admin { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: var(--accent-ink); }
-.role-badge.moderator { background: rgba(166, 123, 91, 0.24); color: var(--gold); }
+.role-badge.moderator { background: rgba(var(--gold-rgb), 0.24); color: var(--gold); }
 .role-badge.listener { background: var(--surface-2); color: var(--text-secondary); }
 
 /* ---------- Progress ---------- */
