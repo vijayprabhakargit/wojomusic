@@ -33,6 +33,7 @@ import com.wojo.music.protocol.SocketClient
 import com.wojo.music.ui.theme.CatLogo
 import com.wojo.music.ui.theme.ThemeButton
 import com.wojo.music.ui.theme.WojoBackdrop
+import com.wojo.music.ui.theme.WojoGlass
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -211,13 +212,13 @@ fun LandingScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Surface(
+            WojoGlass(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                color = WojoColors.DarkSurface,
-                border = BorderStroke(1.dp, WojoColors.Border)
+                tint = 0.50f,
+                contentPadding = PaddingValues(20.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     // ── Connection status ──
                     if (!isConnected) {
                         Surface(

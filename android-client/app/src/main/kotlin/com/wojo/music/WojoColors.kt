@@ -36,7 +36,13 @@ object WojoColors {
 
     // Surfaces
     val DarkBackground get() = palette.bg
-    val DarkSurface get() = palette.bg2      // semi-transparent panel glass
+
+    /**
+     * Panel / sheet glass tint. Kept translucent (not the raw palette value) so
+     * the wallpaper scenery shows through every surface, like the web client.
+     */
+    val DarkSurface get() = palette.bg2.copy(alpha = if (palette.isDark) 0.46f else 0.60f)
+
     val SurfaceVariant get() = palette.bg3
     val Border get() = palette.border
 

@@ -752,8 +752,15 @@ Sunset, Purple, Forest, Noir, Champagne (light).
   end-of-track behaviour, matching the web player.
 - [x] **26.7** Verified: web `npm run build` + lint clean; Android
   `:app:assembleDebug` BUILD SUCCESSFUL.
-- [ ] **26.8** Follow-up: use the exact web SVG scenes on Android (needs a vector
-  renderer) and finish the remaining player-control polish.
+- [x] **26.8** Android Aero parity pass: native per-theme landscape scenes drawn
+  for portrait (`ui/theme/Wallpaper.kt`), frosted glass panels that blur a copy of
+  the scenery they sit on (`ui/theme/Glass.kt` — Compose has no backdrop-filter),
+  and an icon-based player (Material Rounded transport icons, a 66dp accent play
+  button with a soft glow, album-art tile) replacing the emoji controls. Sheets
+  are more translucent so the scenery shows through.
+- [ ] **26.9** Follow-up: real backdrop blur needs API 31+ (below that the glass
+  is clear rather than frosted), and a vector renderer would let Android reuse the
+  web SVG scenes verbatim instead of the re-drawn native ones.
 
 
 

@@ -1,14 +1,11 @@
 package com.wojo.music.ui.room
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +18,7 @@ import com.wojo.music.ui.search.SearchSheet
 import com.wojo.music.ui.sources.SourceSelectorSheet
 import com.wojo.music.ui.theme.CatLogo
 import com.wojo.music.ui.theme.ThemeButton
+import com.wojo.music.ui.theme.WojoGlass
 import com.wojo.music.ui.theme.rememberSongArtwork
 import com.wojo.music.ui.theme.wojoBackdrop
 
@@ -65,16 +63,17 @@ fun RoomScreen(
             .padding(12.dp)
     ) {
         // ── Top Bar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(WojoColors.DarkSurface)
-                .border(1.dp, WojoColors.Border, RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        WojoGlass(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            tint = 0.50f,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CatLogo(size = 26.dp)
@@ -121,6 +120,7 @@ fun RoomScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 ThemeButton()
+            }
             }
         }
 

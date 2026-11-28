@@ -28,22 +28,24 @@ fun songArtworkUrl(song: Song?): String? {
 private val artCache = HashMap<String, ImageBitmap?>()
 
 /**
- * Remember a heavily downscaled bitmap for a song's artwork. Decoding at 1/16
- * scale keeps it cheap and yields a soft blur when drawn up, so the backdrop
- * reads as frosted art rather than a sharp photo.
+ * Remember a bitmap for a song's artwork, decoded at 1/[sampleSize] scale.
+ *
+ *  - `sampleSize = 16` → a tiny, already-soft image: use it as a blurred wash.
+ *  - `sampleSize = 1`  → the full thumbnail (480x360): use it as a crisp tile.
  */
 @Composable
-fun rememberSongArtwork(song: Song?): ImageBitmap? {
+fun rememberSongArtwork(song: Song?, sampleSize: Int = 16): ImageBitmap? {
     val url = songArtworkUrl(song)
-    var image by remember(url) { mutableStateOf(url?.let { artCache[it] }) }
+    val key = if (url == null) null else "$url|$sampleSize"
+    var image by remember(key) { mutableStateOf(key?.let { artCache[it] }) }
 
-    LaunchedEffect(url) {
-        if (url == null) {
+    LaunchedEffect(key) {
+        if (url == null || key == null) {
             image = null
             return@LaunchedEffect
         }
-        if (artCache.containsKey(url)) {
-            image = artCache[url]
+        if (artCache.containsKey(key)) {
+            image = artCache[key]
             return@LaunchedEffect
         }
         val bmp = withContext(Dispatchers.IO) {
@@ -51,13 +53,13 @@ fun rememberSongArtwork(song: Song?): ImageBitmap? {
                 val conn = URL(url).openConnection()
                 conn.connectTimeout = 5000
                 conn.readTimeout = 5000
-                val opts = BitmapFactory.Options().apply { inSampleSize = 16 }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
                 BitmapFactory.decodeStream(conn.getInputStream(), null, opts)?.asImageBitmap()
             } catch (e: Exception) {
                 null
             }
         }
-        artCache[url] = bmp
+        artCache[key] = bmp
         image = bmp
     }
 
