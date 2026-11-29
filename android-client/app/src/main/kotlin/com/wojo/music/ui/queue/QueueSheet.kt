@@ -18,7 +18,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
-import com.wojo.music.ui.theme.wojoPane
 import com.wojo.music.protocol.Song
 
 @Composable
@@ -37,7 +36,7 @@ fun QueueSheet(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(12.dp))
-            .wojoPane(RoundedCornerShape(12.dp))
+            .background(WojoColors.DarkSurface)
             .padding(16.dp)
     ) {
         // Header

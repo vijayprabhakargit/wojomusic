@@ -25,8 +25,8 @@ android {
         applicationId = "com.wojo.music"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.3.4"
+        versionCode = 9
+        versionName = "1.3.3"
     }
 
     signingConfigs {

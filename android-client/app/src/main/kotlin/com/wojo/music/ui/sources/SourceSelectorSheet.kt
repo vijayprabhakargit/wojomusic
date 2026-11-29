@@ -28,7 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
-import com.wojo.music.ui.theme.wojoPane
 import com.wojo.music.protocol.Fingerprint
 import com.wojo.music.protocol.LocalFileStore
 import com.wojo.music.protocol.SocketClient
@@ -243,7 +242,7 @@ fun SourceSelectorSheet(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(12.dp))
-            .wojoPane(RoundedCornerShape(12.dp))
+            .background(WojoColors.DarkSurface)
             .padding(16.dp)
     ) {
         // Header
