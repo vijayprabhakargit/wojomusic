@@ -100,3 +100,30 @@ fun WojoGlass(
         Box(Modifier.padding(contentPadding), content = content)
     }
 }
+
+/**
+ * The surface for an opened pane (Queue / Search / People / Chat / Add Song).
+ *
+ * Panes must BLOCK what is behind them and hold focus. At the ambient ~0.46
+ * glass tint the wallpaper *and* the player bled straight through the pane, so
+ * unlike the ambient chrome this surface is near-opaque: a theme-tinted vertical
+ * gradient at high alpha, a hairline border and a top sheen.
+ */
+fun Modifier.wojoPane(
+    shape: Shape = RoundedCornerShape(12.dp),
+    alpha: Float = 0.94f
+): Modifier {
+    val palette = WojoColors.palette
+    val a = if (palette.isDark) alpha else 0.95f
+    return this
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    palette.bg2.copy(alpha = a * 0.97f),
+                    palette.bg.copy(alpha = a)
+                )
+            ),
+            shape
+        )
+        .border(1.dp, WojoColors.GlassBorder, shape)
+}

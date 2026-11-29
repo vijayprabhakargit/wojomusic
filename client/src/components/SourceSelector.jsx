@@ -214,7 +214,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
       bottom: 0,
       // Translucent blurred scrim: the artwork/landscape stays visible through
       // the pane instead of being hidden behind an opaque black.
-      backgroundColor: 'rgba(8, 9, 15, 0.32)',
+      backgroundColor: 'rgba(8, 9, 15, 0.45)',
       backdropFilter: 'blur(8px)',
       WebkitBackdropFilter: 'blur(8px)',
       display: 'flex',
@@ -226,7 +226,7 @@ export default function SourceSelector({ socket, onClose, queue }) {
       onClick={onClose}
     >
       <div
-        className="cassette-frame"
+              className="cassette-frame pane"
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '480px',

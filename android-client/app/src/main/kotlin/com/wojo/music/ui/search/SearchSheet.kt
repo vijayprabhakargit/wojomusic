@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.wojo.music.WojoColors
+import com.wojo.music.ui.theme.wojoPane
 import kotlinx.coroutines.launch
 
 @Composable
@@ -53,7 +54,7 @@ fun SearchSheet(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(12.dp))
-            .background(WojoColors.DarkSurface)
+            .wojoPane(RoundedCornerShape(12.dp))
             .padding(16.dp)
     ) {
         // Header

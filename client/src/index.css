@@ -30,6 +30,9 @@
   --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.34);
   /* fine grain that sells the frosted-acrylic look */
   --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  /* Opened panes (queue / search / chat / people / add song). Near-opaque so
+     nothing behind them bleeds through — see the .pane rule. */
+  --pane-bg: linear-gradient(180deg, rgba(34, 34, 46, 0.93), rgba(18, 19, 25, 0.96));
   --blur: saturate(150%) blur(36px);
 
   /* ---- palette ---- */
@@ -217,6 +220,7 @@
   --shadow-sm: 0 4px 16px rgba(60, 45, 35, 0.12);
   --theme-wallpaper: url("/wallpapers/champagne.svg"), linear-gradient(160deg, #FBF5EA, #EADFCB);
   --wallpaper-filter: blur(5px) saturate(1.05) brightness(1.0);
+  --pane-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(242, 235, 223, 0.95));
   --wallpaper-overlay: rgba(244, 236, 222, 0.28);
   --vignette: radial-gradient(125% 125% at 50% 45%, transparent 58%, rgba(80, 60, 40, 0.22) 100%);
   --logo-fur: #FBF5EA;
@@ -322,6 +326,23 @@ body {
   opacity: 0.4;
   pointer-events: none;
   z-index: -1;
+}
+
+/* --------------------------------------------------------------------------
+   OPENED PANES
+   The queue / search / chat / people / add-song surfaces must BLOCK what is
+   behind them and hold focus. At the ambient ~0.45 tint the wallpaper and the
+   player bled straight through them, so panes are near-opaque instead: a
+   theme-tinted gradient at high alpha over a strong blur, with a hairline
+   border. (The ambient chrome — top bar, player, popovers — keeps the lighter
+   .glass-panel / .aero treatment.)
+   -------------------------------------------------------------------------- */
+.pane {
+  background: var(--pane-bg);
+  backdrop-filter: blur(36px) saturate(140%);
+  -webkit-backdrop-filter: blur(36px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
 }
 
 /* Aero surface — the signature tinted frosted acrylic */

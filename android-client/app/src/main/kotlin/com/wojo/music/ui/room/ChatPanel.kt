@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
+import com.wojo.music.ui.theme.wojoPane
 import com.wojo.music.protocol.ChatMessage
 import com.wojo.music.protocol.Participant
 
@@ -34,7 +35,7 @@ fun ChatPanel(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(WojoColors.DarkSurface)
+            .wojoPane(RoundedCornerShape(8.dp))
     ) {
         // Header
         Text(

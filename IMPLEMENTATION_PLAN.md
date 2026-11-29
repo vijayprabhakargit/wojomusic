@@ -764,9 +764,16 @@ Sunset, Purple, Forest, Noir, Champagne (light).
 
 ## Section 27 - Roadmap: mobile UI/UX improvements (mobile browser + Android app)
 
-Planned, NOT implemented. Covers the web client at phone viewports and the native
-Android client, so the two feel like the same product.
+Planned, NOT implemented — except 27.0, which has already landed.
 
+- [x] **27.0** Opened panes now block the background and hold focus. The ambient
+  glass tint was ~0.46, so the wallpaper *and* the player bled straight through
+  the queue / search / chat / people / add-song surfaces. Panes now use a
+  near-opaque frosted surface instead: `--pane-bg` + a `.pane` class on web
+  (`client/src/index.css`, applied in `Room.jsx` + `SourceSelector`), and
+  `Modifier.wojoPane(...)` on Android (`ui/theme/Glass.kt`, applied to the five
+  sheet roots). Mobile web drawers also get a blurred scrim so focus moves to the
+  pane.
 - [ ] **27.1** Mobile browser layout: single column with the player as a docked
   bottom bar; queue / search / chat / people open as full-height sheets rather
   than the desktop split; the theme popover anchored so it fits a narrow screen;

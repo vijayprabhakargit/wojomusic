@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wojo.music.WojoColors
+import com.wojo.music.ui.theme.wojoPane
 import com.wojo.music.protocol.Participant
 
 @Composable
@@ -26,7 +27,7 @@ fun ParticipantsSheet(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(12.dp))
-            .background(WojoColors.DarkSurface)
+            .wojoPane(RoundedCornerShape(12.dp))
             .padding(16.dp)
     ) {
         // Header

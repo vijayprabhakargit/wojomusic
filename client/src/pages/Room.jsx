@@ -751,8 +751,16 @@ export default function Room({ socket, onLeave }) {
               position: 'fixed', inset: 0, zIndex: 1000,
               display: 'flex', flexDirection: 'column',
             }}>
-              <div style={{ flex: 1 }} onClick={() => setShowMobileQueue(false)} />
-              <div className="glass-panel" style={{
+              <div
+                onClick={() => setShowMobileQueue(false)}
+                style={{
+                  flex: 1,
+                  background: 'rgba(8, 9, 15, 0.5)',
+                  backdropFilter: 'blur(6px)',
+                  WebkitBackdropFilter: 'blur(6px)',
+                }}
+              />
+              <div className="glass-panel pane" style={{
                 borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
                 padding: '16px', maxHeight: '70vh', overflow: 'auto',
               }}>
@@ -780,8 +788,16 @@ export default function Room({ socket, onLeave }) {
               position: 'fixed', inset: 0, zIndex: 1000,
               display: 'flex', flexDirection: 'column',
             }}>
-              <div style={{ flex: 1 }} onClick={() => setShowMobileParticipants(false)} />
-              <div className="glass-panel" style={{
+              <div
+                onClick={() => setShowMobileParticipants(false)}
+                style={{
+                  flex: 1,
+                  background: 'rgba(8, 9, 15, 0.5)',
+                  backdropFilter: 'blur(6px)',
+                  WebkitBackdropFilter: 'blur(6px)',
+                }}
+              />
+              <div className="glass-panel pane" style={{
                 borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
                 padding: '16px', maxHeight: '70vh', overflow: 'auto',
               }}>
@@ -800,8 +816,16 @@ export default function Room({ socket, onLeave }) {
               position: 'fixed', inset: 0, zIndex: 1000,
               display: 'flex', flexDirection: 'column',
             }}>
-              <div style={{ flex: 1 }} onClick={() => setShowMobileSearch(false)} />
-              <div className="glass-panel" style={{
+              <div
+                onClick={() => setShowMobileSearch(false)}
+                style={{
+                  flex: 1,
+                  background: 'rgba(8, 9, 15, 0.5)',
+                  backdropFilter: 'blur(6px)',
+                  WebkitBackdropFilter: 'blur(6px)',
+                }}
+              />
+              <div className="glass-panel pane" style={{
                 borderBottomLeftRadius: 0, borderBottomRightRadius: 0,
                 padding: '16px', maxHeight: '80vh', overflow: 'auto',
               }}>
@@ -831,7 +855,7 @@ export default function Room({ socket, onLeave }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, minHeight: 0 }}>
 
               {/* ── Queue panel ── */}
-              <div className="glass-panel" style={{
+              <div className="glass-panel pane" style={{
                 flex: collapsed.queue ? '0 0 auto' : 1,
                 display: 'flex', flexDirection: 'column',
                 minHeight: 0, overflow: 'hidden',
@@ -889,7 +913,7 @@ export default function Room({ socket, onLeave }) {
               </div>
 
               {/* ── Search panel ── */}
-              <div className="glass-panel" style={{
+              <div className="glass-panel pane" style={{
                 flex: collapsed.search ? '0 0 auto' : 1,
                 display: 'flex', flexDirection: 'column',
                 minHeight: 0, overflow: 'hidden',
@@ -916,7 +940,7 @@ export default function Room({ socket, onLeave }) {
               </div>
 
               {/* ── Chat panel ── */}
-              <div className="glass-panel" style={{
+              <div className="glass-panel pane" style={{
                 flex: collapsed.chat ? '0 0 auto' : 1,
                 display: 'flex', flexDirection: 'column',
                 minHeight: 0, overflow: 'hidden',
@@ -954,7 +978,7 @@ export default function Room({ socket, onLeave }) {
 
           {/* Mobile: chat always visible */}
           {isMobile && (
-            <div className="glass-panel" style={{
+            <div className="glass-panel pane" style={{
               flex: 1, display: 'flex', flexDirection: 'column',
               minHeight: 0, overflow: 'hidden',
             }}>
